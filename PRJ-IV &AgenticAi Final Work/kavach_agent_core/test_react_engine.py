@@ -101,3 +101,24 @@ def test_react_engine_self_correction_behavior():
     assert result.steps[0].reflection is not None
     assert "Reflexion" in result.steps[0].reflection or "Self-Reflection" in result.steps[0].reflection
     assert result.steps[1].action == "FINISH"
+
+
+def test_llm_client_caches_ollama_probe_within_ttl(monkeypatch):
+    """Repeated availability probes within TTL reuse cached reachability state."""
+    import urllib.request
+    LLMClient.clear_probe_cache()
+    calls = {"count": 0}
+
+    def fake_urlopen(*args, **kwargs):
+        calls["count"] += 1
+        raise OSError("connection refused")
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    client = LLMClient()
+    assert client.is_ollama_available() is False
+    assert client.is_ollama_available() is False
+    assert calls["count"] == 1
+
+    assert client.is_ollama_available(force_refresh=True) is False
+    assert calls["count"] == 2
+    LLMClient.clear_probe_cache()

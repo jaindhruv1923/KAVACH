@@ -13,6 +13,7 @@ import os
 import sys
 import json
 import re
+import time
 import urllib.request
 import urllib.error
 from typing import Dict, Any, Optional, Tuple, List
@@ -21,6 +22,9 @@ from typing import Dict, Any, Optional, Tuple, List
 class LLMClient:
     """Pluggable, dual-mode Cloud & Local LLM client for agentic workflows."""
 
+    _ollama_probe_cache: Dict[str, Tuple[bool, float]] = {}
+    _probe_ttl_seconds: float = 10.0
+
     def __init__(self):
         self.gemini_api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         self.gemini_model = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash")
@@ -28,16 +32,33 @@ class LLMClient:
         self.ollama_model = os.environ.get("OLLAMA_MODEL", "qwen2.5-coder:7b")
         self.air_gapped_mode = os.environ.get("AIR_GAPPED_MODE", "false").lower() in ("true", "1")
 
+    @classmethod
+    def clear_probe_cache(cls) -> None:
+        """Reset cached local Ollama reachability state."""
+        cls._ollama_probe_cache.clear()
+
     def is_gemini_available(self) -> bool:
         return bool(self.gemini_api_key)
 
-    def is_ollama_available(self) -> bool:
+    def is_ollama_available(self, force_refresh: bool = False) -> bool:
+        base_url = self.ollama_base_url.rstrip("/")
+        now = time.monotonic()
+        cached = self._ollama_probe_cache.get(base_url)
+        if not force_refresh and cached is not None:
+            available, checked_at = cached
+            if (now - checked_at) < self._probe_ttl_seconds:
+                return available
+
+        available = False
         try:
-            req = urllib.request.Request(f"{self.ollama_base_url.rstrip('/')}/api/tags", method="GET")
-            with urllib.request.urlopen(req, timeout=1.5) as resp:
-                return resp.status == 200
+            req = urllib.request.Request(f"{base_url}/api/tags", method="GET")
+            with urllib.request.urlopen(req, timeout=0.5) as resp:
+                available = resp.status == 200
         except Exception:
-            return False
+            available = False
+
+        self._ollama_probe_cache[base_url] = (available, now)
+        return available
 
     def get_active_provider_name(self) -> str:
         if self.air_gapped_mode:
@@ -54,9 +75,10 @@ class LLMClient:
         """Query LLM across priority providers with graceful fallback."""
         # 1. Air-Gapped Mode: Strictly local
         if self.air_gapped_mode:
-            ollama_res = self._call_ollama(prompt, system_instruction)
-            if ollama_res:
-                return ollama_res
+            if self.is_ollama_available():
+                ollama_res = self._call_ollama(prompt, system_instruction)
+                if ollama_res:
+                    return ollama_res
             return self._heuristic_reasoning_response(prompt)
 
         # 2. Cloud Mode: Try Gemini

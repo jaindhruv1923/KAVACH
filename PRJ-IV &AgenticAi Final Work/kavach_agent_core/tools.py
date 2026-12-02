@@ -487,17 +487,16 @@ def tool_ast_security_scan(content_or_file_path: str) -> Dict[str, Any]:
                         "severity": "HIGH",
                         "detail": f"os.{node.func.attr}() call detected",
                     })
-            # subprocess.Popen / subprocess.run / subprocess.call
+            # subprocess.Popen / subprocess.run / subprocess.call with shell=True
             elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess":
-                if node.func.attr in ("Popen", "run", "call", "check_output"):
-                    shell_kw = any(isinstance(k, ast.keyword) and k.arg == "shell" and getattr(k.value, "value", False) is True for k in node.keywords)
-                    if shell_kw or node.func.attr in ("Popen", "run"):
-                        vulnerabilities.append({
-                            "line": node.lineno,
-                            "type": "SUBPROCESS_INJECTION_RISK",
-                            "severity": "HIGH",
-                            "detail": f"subprocess.{node.func.attr}(shell=True) detected",
-                        })
+                from kavach_agent_core.ast_analyzer import is_subprocess_shell_true
+                if is_subprocess_shell_true(node):
+                    vulnerabilities.append({
+                        "line": node.lineno,
+                        "type": "SUBPROCESS_INJECTION_RISK",
+                        "severity": "HIGH",
+                        "detail": f"subprocess.{node.func.attr}(shell=True) detected",
+                    })
             # pickle.loads / pickle.load
             elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "pickle":
                 if node.func.attr in ("loads", "load"):

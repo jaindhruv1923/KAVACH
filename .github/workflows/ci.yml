@@ -1,0 +1,41 @@
+name: KAVACH CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-agent-core:
+    name: Agent Core Verification (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Compile-check Agent Core Python modules
+        working-directory: PRJ-IV &AgenticAi Final Work
+        run: python -m compileall -q kavach_agent_core
+
+      - name: Run Agent Core test suite
+        working-directory: PRJ-IV &AgenticAi Final Work
+        run: pytest kavach_agent_core -v

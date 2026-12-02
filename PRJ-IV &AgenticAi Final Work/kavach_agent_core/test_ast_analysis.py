@@ -96,3 +96,27 @@ def calculate_hypotenuse(a, b):
     assert result["is_safe"] is True
     assert result["total_vulnerabilities_count"] == 0
     assert result["mathematical_invariant"]["satisfied"] is True
+
+
+def test_ast_subprocess_shell_true_vs_safe_list():
+    """Safe subprocess.run(shell=False) passes while subprocess.Popen(shell=True) is flagged."""
+    safe_subprocess = """
+import subprocess
+
+def check_version():
+    return subprocess.run(["python", "--version"], shell=False, capture_output=True)
+"""
+    safe_res = analyze_ast_and_supply_chain(safe_subprocess)
+    assert safe_res["success"] is True
+    assert safe_res["is_safe"] is True
+    assert safe_res["sinks_found_count"] == 0
+
+    unsafe_subprocess = """
+import subprocess
+
+def ping(user_input):
+    subprocess.Popen(f"ping {user_input}", shell=True)
+"""
+    unsafe_res = analyze_ast_and_supply_chain(unsafe_subprocess)
+    assert unsafe_res["is_safe"] is False
+    assert any(s["type"] == "CWE-78_SUBPROCESS_SHELL_INJECTION" for s in unsafe_res["sinks"])

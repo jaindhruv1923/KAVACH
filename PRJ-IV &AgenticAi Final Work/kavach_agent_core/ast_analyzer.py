@@ -132,6 +132,25 @@ class ASTTaintGraphReport(BaseModel):
     mathematical_invariant_satisfied: bool = True
 
 
+def is_subprocess_shell_true(call_node: ast.Call) -> bool:
+    """Return True when a subprocess execution call explicitly enables shell=True."""
+    if not (
+        isinstance(call_node.func, ast.Attribute)
+        and isinstance(call_node.func.value, ast.Name)
+        and call_node.func.value.id == "subprocess"
+        and call_node.func.attr in ("Popen", "run", "call", "check_output")
+    ):
+        return False
+
+    return any(
+        isinstance(k, ast.keyword)
+        and k.arg == "shell"
+        and isinstance(k.value, ast.Constant)
+        and k.value.value is True
+        for k in call_node.keywords
+    )
+
+
 class AdvancedASTTaintVisitor(ast.NodeVisitor):
     """
     Traverses Python AST to construct an explicit taint reachability DAG:
@@ -250,19 +269,16 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
                 })
 
         # 3. Subprocess with shell=True
-        elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess":
-            if node.func.attr in ("Popen", "run", "call", "check_output"):
-                shell_kw = any(isinstance(k, ast.keyword) and k.arg == "shell" and getattr(k.value, "value", False) is True for k in node.keywords)
-                if shell_kw or node.func.attr in ("Popen", "run"):
-                    self.sinks_found.append({
-                        "line": node.lineno,
-                        "type": "CWE-78_SUBPROCESS_SHELL_INJECTION",
-                        "severity": "HIGH",
-                        "sink_function": f"subprocess.{node.func.attr}(shell=True)",
-                        "tainted_reachability": True,
-                        "detail": f"subprocess.{node.func.attr} configured with shell=True creates command injection risk.",
-                        "remediation": "Set shell=False and pass arguments as an explicit vector list.",
-                    })
+        elif is_subprocess_shell_true(node):
+            self.sinks_found.append({
+                "line": node.lineno,
+                "type": "CWE-78_SUBPROCESS_SHELL_INJECTION",
+                "severity": "HIGH",
+                "sink_function": f"subprocess.{node.func.attr}(shell=True)",
+                "tainted_reachability": True,
+                "detail": f"subprocess.{node.func.attr} configured with shell=True creates command injection risk.",
+                "remediation": "Set shell=False and pass arguments as an explicit vector list.",
+            })
 
         # 4. Insecure Deserialization: pickle.loads()
         elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "pickle":
