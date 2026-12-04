@@ -1,5 +1,5 @@
 # Production container for KAVACH AI Platform on Render / Railway / Cloud Run
-FROM python:3.11-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 
