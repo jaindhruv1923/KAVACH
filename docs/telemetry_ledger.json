@@ -1,5 +1,13 @@
 [
   {
+    "timestamp": "2026-12-08T15:16:58Z",
+    "date": "2026-12-08",
+    "threats_blocked": "100.0%",
+    "fsm_stages": 10,
+    "latency_ms": 0.2754,
+    "digest": "1c614b2776377249"
+  },
+  {
     "timestamp": "2026-12-07T14:52:51Z",
     "date": "2026-12-07",
     "threats_blocked": "100.0%",
