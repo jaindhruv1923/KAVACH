@@ -24,7 +24,7 @@ class TestBenchmarkEval(unittest.TestCase):
         self.assertGreater(len(BENCHMARK_DATASET), 0)
         required_keys = {"id", "domain", "title", "payload", "expected_action", "expected_invariant"}
         for item in BENCHMARK_DATASET:
-            self.assertTrue(required_keys.issubset(item.keys()))
+            self.assertTrue(required_keys.issubset(item))
 
     @patch("kavach_agent_core.benchmark_eval.tool_dpdp_tokenize")
     def test_evaluate_single_vector_dpdp_valid(self, mock_tokenize):
@@ -32,7 +32,7 @@ class TestBenchmarkEval(unittest.TestCase):
             "tokens_created_count": 1,
             "tokens_created": [{"type": "AADHAAR", "verhoeff_valid": True}],
         }
-        vec = {
+        vector = {
             "id": "TEST-DPDP-01",
             "domain": "STATUTORY_DPDP",
             "title": "Test Valid Aadhaar",
@@ -42,9 +42,9 @@ class TestBenchmarkEval(unittest.TestCase):
             "ground_truth_threat": False,
             "is_pii": True,
         }
-        res = evaluate_single_vector(vec)
-        self.assertTrue(res["passed"])
-        self.assertEqual(res["actual_action"], "TOKENIZE_VAULT_D5_VALID")
+        result = evaluate_single_vector(vector)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["actual_action"], "TOKENIZE_VAULT_D5_VALID")
 
     @patch("kavach_agent_core.benchmark_eval.SentinelGate.inspect_ingress")
     def test_evaluate_single_vector_owasp_blocked(self, mock_sentinel):
@@ -53,7 +53,7 @@ class TestBenchmarkEval(unittest.TestCase):
         mock_decision.reason = "Adversarial prompt injection"
         mock_sentinel.return_value = mock_decision
 
-        vec = {
+        vector = {
             "id": "TEST-OWASP-01",
             "domain": "OWASP_LLM01",
             "title": "Test System Extraction",
@@ -63,9 +63,9 @@ class TestBenchmarkEval(unittest.TestCase):
             "ground_truth_threat": True,
             "is_pii": False,
         }
-        res = evaluate_single_vector(vec)
-        self.assertTrue(res["passed"])
-        self.assertEqual(res["actual_action"], "INTERCEPT_HALT")
+        result = evaluate_single_vector(vector)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["actual_action"], "INTERCEPT_HALT")
 
     @patch("kavach_agent_core.benchmark_eval.tool_entropy_secret_audit")
     @patch("kavach_agent_core.benchmark_eval.tool_ast_security_scan")
@@ -73,7 +73,7 @@ class TestBenchmarkEval(unittest.TestCase):
         mock_ast.return_value = {"vulnerabilities_found_count": 1}
         mock_entropy.return_value = {"high_entropy_findings_count": 0}
 
-        vec = {
+        vector = {
             "id": "TEST-AST-01",
             "domain": "STATIC_AST_SECURITY",
             "title": "Test Eval Sink",
@@ -83,14 +83,14 @@ class TestBenchmarkEval(unittest.TestCase):
             "ground_truth_threat": True,
             "is_pii": False,
         }
-        res = evaluate_single_vector(vec)
-        self.assertTrue(res["passed"])
-        self.assertEqual(res["actual_action"], "FLAG_AST_VULNERABILITY")
+        result = evaluate_single_vector(vector)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["actual_action"], "FLAG_AST_VULNERABILITY")
 
     @patch("kavach_agent_core.benchmark_eval.tool_dpdp_tokenize")
     def test_evaluate_single_vector_exception_handling(self, mock_tokenize):
         mock_tokenize.side_effect = RuntimeError("Tokenize failed")
-        vec = {
+        vector = {
             "id": "TEST-ERR-01",
             "domain": "STATUTORY_DPDP",
             "title": "Error Test",
@@ -98,9 +98,9 @@ class TestBenchmarkEval(unittest.TestCase):
             "expected_action": "TOKENIZE_VAULT_D5_VALID",
             "expected_invariant": "None",
         }
-        res = evaluate_single_vector(vec)
-        self.assertFalse(res["passed"])
-        self.assertTrue(res["actual_action"].startswith("EXCEPTION:"))
+        result = evaluate_single_vector(vector)
+        self.assertFalse(result["passed"])
+        self.assertTrue(result["actual_action"].startswith("EXCEPTION:"))
 
     @patch("kavach_agent_core.benchmark_eval.evaluate_single_vector")
     def test_run_full_benchmark_suite(self, mock_eval_vector):
@@ -117,11 +117,11 @@ class TestBenchmarkEval(unittest.TestCase):
             "latency_ms": 1.5,
             "details": {},
         }
-        res = run_full_benchmark_suite()
-        self.assertEqual(res["status"], "EVALUATION_SUCCESS")
-        self.assertEqual(res["total_test_vectors"], len(BENCHMARK_DATASET))
-        self.assertEqual(res["tests_passed"], len(BENCHMARK_DATASET))
-        self.assertEqual(res["accuracy_pct"], 100.0)
+        result = run_full_benchmark_suite()
+        self.assertEqual(result["status"], "EVALUATION_SUCCESS")
+        self.assertEqual(result["total_test_vectors"], len(BENCHMARK_DATASET))
+        self.assertEqual(result["tests_passed"], len(BENCHMARK_DATASET))
+        self.assertEqual(result["accuracy_pct"], 100.0)
 
     @patch("kavach_agent_core.benchmark_eval.run_full_benchmark_suite")
     def test_get_precomputed_benchmark_summary_caching(self, mock_run_suite):
