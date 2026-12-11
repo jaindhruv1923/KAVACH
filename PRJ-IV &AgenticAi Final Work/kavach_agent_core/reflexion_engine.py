@@ -63,8 +63,8 @@ class ReflexionMemory(BaseModel):
         if not self.episodes:
             return ""
 
-        recent = self.episodes[-max_items:]
-        lines = ["[ADAPTIVE REFLEXION MEMORY - PRIOR CYCLE MISTAKES & COUNTERFACTUAL REMEDIES]"]
+        recent: List[ReflexionEpisode] = self.episodes[-max_items:]
+        lines: List[str] = ["[ADAPTIVE REFLEXION MEMORY - PRIOR CYCLE MISTAKES & COUNTERFACTUAL REMEDIES]"]
         for ep in recent:
             lines.append(
                 f"- Cycle #{ep.cycle_number} [{ep.agent_name} | {ep.trigger_event}]: "
@@ -80,9 +80,9 @@ class SelfCorrectionEngine:
     within individual ReAct agents and across swarm collaborations.
     """
 
-    def __init__(self, max_reflection_budget: int = 3):
-        self.max_reflection_budget = max_reflection_budget
-        self.memory = ReflexionMemory()
+    def __init__(self, max_reflection_budget: int = 3) -> None:
+        self.max_reflection_budget: int = max_reflection_budget
+        self.memory: ReflexionMemory = ReflexionMemory()
 
     def diagnose_and_reflect(
         self,
@@ -96,16 +96,16 @@ class SelfCorrectionEngine:
         Diagnose the failure mode from an observation and synthesize
         a formal counterfactual heuristic and corrective action.
         """
-        obs_text = str(observation.get("error") or observation.get("stderr") or observation.get("summary") or observation)
-        obs_lower = obs_text.lower()
+        obs_text: str = str(observation.get("error") or observation.get("stderr") or observation.get("summary") or observation)
+        obs_lower: str = obs_text.lower()
 
         # Failure Mode 1: Pytest assertion or test failure
         if action == "tool_run_pytest" or "assert" in obs_lower or observation.get("passed") is False:
-            trigger = "PYTEST_ASSERTION_FAILED"
-            diagnosis = "Automated test suite reported assertion failure or non-zero subprocess returncode."
-            counterfactual = "Rather than halting, inspect the traceback to identify the broken assertion and dispatch atomic code patch."
-            corrective_action = "tool_edit_file"
-            corrective_input = {
+            trigger: str = "PYTEST_ASSERTION_FAILED"
+            diagnosis: str = "Automated test suite reported assertion failure or non-zero subprocess returncode."
+            counterfactual: str = "Rather than halting, inspect the traceback to identify the broken assertion and dispatch atomic code patch."
+            corrective_action: str = "tool_edit_file"
+            corrective_input: Dict[str, Any] = {
                 "file_path": "kavach_agent_core/tools.py",
                 "target_string": "eval(",
                 "replacement_string": "ast.literal_eval(",
@@ -143,7 +143,7 @@ class SelfCorrectionEngine:
             corrective_action = "tool_list_files"
             corrective_input = {"directory": "kavach_agent_core"}
 
-        episode = ReflexionEpisode(
+        episode: ReflexionEpisode = ReflexionEpisode(
             agent_name=agent_name,
             cycle_number=min(cycle_number, self.max_reflection_budget),
             max_budget=self.max_reflection_budget,
@@ -165,4 +165,4 @@ class SelfCorrectionEngine:
 
 
 # Global default engine instance
-GLOBAL_REFLEXION_ENGINE = SelfCorrectionEngine(max_reflection_budget=3)
+GLOBAL_REFLEXION_ENGINE: SelfCorrectionEngine = SelfCorrectionEngine(max_reflection_budget=3)
