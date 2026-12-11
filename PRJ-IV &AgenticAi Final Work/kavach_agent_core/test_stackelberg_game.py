@@ -3,7 +3,6 @@ Unit tests for Stackelberg Security Game & Dynamic Token Bucket Ingress Velocity
 Course: CSE3101 Agentic AI - Final Capstone Project
 """
 
-import time
 import pytest
 from kavach_agent_core.stackelberg_game import (
     StackelbergSecurityGame,
@@ -24,7 +23,7 @@ def test_stackelberg_equilibrium_solution():
     assert abs(total_prob - 1.0) < 1e-3
 
     # 2. All probabilities non-negative
-    for target, prob in strategy.items():
+    for prob in strategy.values():
         assert prob >= 0.0
 
     # 3. PII Exfiltration has highest risk weight, so p(PII) should be highest
@@ -54,21 +53,21 @@ def test_token_bucket_consumption_and_burst():
     bucket = DynamicTokenBucket(capacity=10.0, base_replenish_rate=2.0)
     
     # Consume within capacity
-    admitted, meta = bucket.consume(tokens=5.0)
-    assert admitted is True
-    assert meta["remaining_tokens"] <= 5.1
-    assert meta["total_admitted"] == 1
+    admitted_first, first_meta = bucket.consume(tokens=5.0)
+    assert admitted_first is True
+    assert first_meta["remaining_tokens"] <= 5.1
+    assert first_meta["total_admitted"] == 1
 
     # Consume another 5
-    admitted2, meta2 = bucket.consume(tokens=5.0)
-    assert admitted2 is True
-    assert meta2["remaining_tokens"] <= 0.2
+    admitted_second, second_meta = bucket.consume(tokens=5.0)
+    assert admitted_second is True
+    assert second_meta["remaining_tokens"] <= 0.2
 
     # Now bucket is virtually empty, 3 tokens should be rejected
-    admitted3, meta3 = bucket.consume(tokens=3.0)
-    assert admitted3 is False
-    assert meta3["total_rejected"] >= 1
-    assert meta3["retry_after_sec"] > 0.0
+    admitted_third, third_meta = bucket.consume(tokens=3.0)
+    assert admitted_third is False
+    assert third_meta["total_rejected"] >= 1
+    assert third_meta["retry_after_sec"] > 0.0
 
 
 def test_token_bucket_threat_modulation_and_replenish():

@@ -42,10 +42,10 @@ def test_reflexion_engine_ast_vulnerability_diagnosis():
 
 
 def test_reflexion_memory_verbal_context():
-    mem = ReflexionMemory()
-    assert mem.get_verbal_refinement_context() == ""
+    memory = ReflexionMemory()
+    assert memory.get_verbal_refinement_context() == ""
 
-    ep = ReflexionEpisode(
+    episode = ReflexionEpisode(
         agent_name="DevOpsCoder",
         cycle_number=1,
         trigger_event="AST_VULNERABILITY_DETECTED",
@@ -55,11 +55,11 @@ def test_reflexion_memory_verbal_context():
         counterfactual_heuristic="Use parameterized literal_eval instead",
         corrective_action="tool_edit_file",
     )
-    mem.add_episode(ep)
-    assert mem.total_corrections_attempted == 1
-    assert mem.total_corrections_resolved == 1
+    memory.add_episode(episode)
+    assert memory.total_corrections_attempted == 1
+    assert memory.total_corrections_resolved == 1
 
-    context = mem.get_verbal_refinement_context()
+    context = memory.get_verbal_refinement_context()
     assert "[ADAPTIVE REFLEXION MEMORY" in context
     assert "Cycle #1" in context
     assert "DevOpsCoder" in context
