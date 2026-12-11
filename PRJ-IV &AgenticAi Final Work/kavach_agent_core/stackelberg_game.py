@@ -76,6 +76,15 @@ class StackelbergSecurityGame:
             "VELOCITY_RESOURCE_DOS":    {"covered": -4.0, "uncovered": 6.0}
         }
 
+        # Precompute risk weights and weight sum once during initialization
+        self.risk_weights = {
+            "INGRESS_PROMPT_INJECTION": 1.2,
+            "PII_EXFILTRATION":         1.5,  # Statutory ₹250 Cr fine under DPDP Act 2023
+            "AST_SUPPLY_CHAIN_SINK":    1.3,  # RCE / Supply-chain compromise
+            "VELOCITY_RESOURCE_DOS":    1.0   # Operational degradation
+        }
+        self._weight_sum = sum(self.risk_weights.values())
+
     def compute_attacker_utility(self, target: str, coverage_prob: float) -> float:
         """
         Calculates expected attacker utility for attacking a target:
@@ -102,20 +111,9 @@ class StackelbergSecurityGame:
         strategy equalizes or bounds the attacker's expected utility across high-value targets
         while maximizing the defender's worst-case utility (Minimax / Linear Programming).
         """
-        n = len(self.TARGET_VECTORS)
-        
-        # Sensitivity / Risk weights derived from potential statutory and systemic impact
-        risk_weights = {
-            "INGRESS_PROMPT_INJECTION": 1.2,
-            "PII_EXFILTRATION":         1.5,  # Statutory ₹250 Cr fine under DPDP Act 2023
-            "AST_SUPPLY_CHAIN_SINK":    1.3,  # RCE / Supply-chain compromise
-            "VELOCITY_RESOURCE_DOS":    1.0   # Operational degradation
-        }
-        
-        # Compute normalized defense allocation probabilities s*
-        weight_sum = sum(risk_weights.values())
+        # Compute normalized defense allocation probabilities s* using precomputed weight sum
         optimal_strategy = {
-            target: round((risk_weights[target] / weight_sum) * total_defense_budget, 4)
+            target: round((self.risk_weights[target] / self._weight_sum) * total_defense_budget, 4)
             for target in self.TARGET_VECTORS
         }
 
