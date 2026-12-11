@@ -2,7 +2,7 @@
 KAVACH Empirical Agent Evaluation & Benchmarking Harness (CSE3101 Agentic AI)
 Authors: Dhruv Jain (230532), BML Munjal University
 Direct alignment with:
-  - Course Handout Page 4: "Agent Evaluation: Performance assessment, benchmarking, and iterative improvement"
+  - Course Handout Page 4: \"Agent Evaluation: Performance assessment, benchmarking, and iterative improvement\"
   - Grading Rubrics: C12 (Technical Depth), C11 (Final Solution), C15 (Viva Defense)
 
 This module evaluates the KAVACH Autonomous Multi-Agent Swarm against a curated
@@ -14,7 +14,7 @@ dataset of 30 distinct, real-world benchmark vectors across three primary domain
 
 import time
 import math
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from kavach_agent_core.tools import (
     tool_dpdp_tokenize,
@@ -524,7 +524,7 @@ def run_full_benchmark_suite() -> Dict[str, Any]:
 
 
 # Precomputed fast cache
-_CACHED_BENCHMARK_SUMMARY = None
+_CACHED_BENCHMARK_SUMMARY: Optional[Dict[str, Any]] = None
 
 def get_precomputed_benchmark_summary(force_refresh: bool = False) -> Dict[str, Any]:
     global _CACHED_BENCHMARK_SUMMARY
