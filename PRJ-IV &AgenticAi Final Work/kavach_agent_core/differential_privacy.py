@@ -28,8 +28,8 @@ def sample_laplace(mu: float = 0.0, b: float = 1.0) -> float:
     using inverse transform sampling:
     Y = mu - b * sgn(u) * ln(1 - 2|u|), where u ~ Uniform(-0.5, 0.5)
     """
-    if b <= 0:
-        return mu
+    if b is None or not isinstance(b, (int, float)) or math.isnan(b) or math.isinf(b) or b <= 0:
+        return float(mu) if mu is not None and isinstance(mu, (int, float)) and not math.isnan(mu) else 0.0
     u = random.uniform(-0.5, 0.5)
     sgn = 1.0 if u >= 0 else -1.0
     # Avoid log(0) edge case
@@ -58,6 +58,8 @@ class PrivacyBudgetAccountant(BaseModel):
         return max(0.0, round(self.total_budget - self.spent_budget, 4))
 
     def can_afford(self, epsilon: float) -> bool:
+        if epsilon is None or not isinstance(epsilon, (int, float)) or math.isnan(epsilon) or math.isinf(epsilon) or epsilon <= 0:
+            return False
         return (self.spent_budget + epsilon) <= (self.total_budget + 1e-9)
 
     def consume_budget(self, epsilon: float, query_name: str) -> bool:
@@ -65,9 +67,10 @@ class PrivacyBudgetAccountant(BaseModel):
             return False
         self.spent_budget = round(self.spent_budget + epsilon, 4)
         self.query_count += 1
+        safe_name = str(query_name) if query_name is not None else "UNNAMED_QUERY"
         self.query_log.append({
             "query_number": self.query_count,
-            "query_name": query_name,
+            "query_name": safe_name,
             "epsilon_consumed": epsilon,
             "spent_budget_cumulative": self.spent_budget,
             "remaining_budget": self.remaining_budget,
@@ -76,7 +79,10 @@ class PrivacyBudgetAccountant(BaseModel):
         return True
 
     def reset(self, new_budget: float = 5.0):
-        self.total_budget = new_budget
+        if new_budget is not None and isinstance(new_budget, (int, float)) and not math.isnan(new_budget) and new_budget > 0:
+            self.total_budget = float(new_budget)
+        else:
+            self.total_budget = 5.0
         self.spent_budget = 0.0
         self.query_count = 0
         self.query_log.clear()
@@ -99,7 +105,7 @@ class DifferentialPrivacyEngine:
 
     def _get_accounts_data(self) -> List[Dict[str, Any]]:
         """Retrieve authentic accounts rows from Bharat Core Banking or fallback dataset."""
-        if os.path.exists(self.db_path):
+        if self.db_path and os.path.exists(self.db_path):
             try:
                 conn = sqlite3.connect(self.db_path)
                 conn.row_factory = sqlite3.Row
@@ -133,6 +139,12 @@ class DifferentialPrivacyEngine:
         Execute an epsilon-differentially private aggregate query:
         Supported types: 'COUNT', 'SUM', 'AVG'
         """
+        if query_type is None or not isinstance(query_type, str):
+            return {
+                "success": False,
+                "error": "Query type must be a non-empty string.",
+            }
+
         q_type = query_type.upper().strip()
         if q_type not in ("COUNT", "SUM", "AVG"):
             return {
@@ -140,8 +152,11 @@ class DifferentialPrivacyEngine:
                 "error": f"Unsupported query_type '{query_type}'. Supported: 'COUNT', 'SUM', 'AVG'",
             }
 
-        if epsilon <= 0:
+        if epsilon is None or not isinstance(epsilon, (int, float)) or math.isnan(epsilon) or math.isinf(epsilon) or epsilon <= 0:
             return {"success": False, "error": "Epsilon parameter must be strictly positive (epsilon > 0)."}
+
+        if clipping_bound is None or not isinstance(clipping_bound, (int, float)) or math.isnan(clipping_bound) or math.isinf(clipping_bound) or clipping_bound <= 0:
+            return {"success": False, "error": "Clipping bound must be a positive finite number (clipping_bound > 0)."}
 
         # 1. Check Privacy Budget
         if not self.accountant.can_afford(epsilon):
@@ -158,8 +173,16 @@ class DifferentialPrivacyEngine:
         accounts = self._get_accounts_data()
         n = len(accounts)
 
-        # Apply clipping to bound individual contribution
-        clipped_balances = [min(float(a["balance"]), clipping_bound) for a in accounts]
+        # Apply clipping to bound individual contribution safely
+        clipped_balances = []
+        for a in accounts:
+            try:
+                bal = float(a.get("balance", 0.0))
+                if math.isnan(bal) or math.isinf(bal):
+                    bal = 0.0
+            except (ValueError, TypeError):
+                bal = 0.0
+            clipped_balances.append(min(bal, float(clipping_bound)))
 
         if q_type == "COUNT":
             raw_value = float(n)
@@ -217,6 +240,8 @@ class DifferentialPrivacyEngine:
         results = []
         for i in range(3):
             res = self.query_dp_aggregate(query_type="COUNT", epsilon=0.5)
+            if not res.get("success"):
+                break
             results.append({
                 "trial": i + 1,
                 "raw_count": res.get("raw_value"),

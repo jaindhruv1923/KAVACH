@@ -56,7 +56,7 @@ def damerau_levenshtein_distance(s1: str, s2: str) -> int:
     Compute Damerau-Levenshtein distance between two strings,
     supporting insertion, deletion, substitution, and adjacent transposition.
     """
-    d = {}
+    d: Dict[Tuple[int, int], int] = {}
     len1 = len(s1)
     len2 = len(s2)
     for i in range(-1, len1 + 1):
@@ -140,7 +140,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
 
     TAINT_SOURCE_PATTERNS = {"user_input", "query", "payload", "req", "raw_data", "untrusted", "input_str", "args"}
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.tainted_symbols: Set[str] = set()
         self.nodes: List[ASTTaintNode] = []
@@ -148,7 +148,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
         self.sinks_found: List[Dict[str, Any]] = []
         self.imports_analyzed: List[Dict[str, Any]] = []
 
-    def visit_Import(self, node: ast.Import):
+    def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
             squat = check_supply_chain_slopsquatting(alias.name)
             if squat:
@@ -156,7 +156,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
                 self.imports_analyzed.append(squat)
         self.generic_visit(node)
 
-    def visit_ImportFrom(self, node: ast.ImportFrom):
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if node.module:
             squat = check_supply_chain_slopsquatting(node.module)
             if squat:
@@ -164,7 +164,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
                 self.imports_analyzed.append(squat)
         self.generic_visit(node)
 
-    def visit_FunctionDef(self, node: ast.FunctionDef):
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         # Identify tainted parameters
         for arg in node.args.args:
             arg_name = arg.arg
@@ -181,7 +181,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
                 self.nodes.append(n)
         self.generic_visit(node)
 
-    def visit_Assign(self, node: ast.Assign):
+    def visit_Assign(self, node: ast.Assign) -> None:
         # Track variable assignments where right-hand side contains tainted symbol
         rhs_symbols = {n.id for n in ast.walk(node.value) if isinstance(n, ast.Name)}
         rhs_tainted = rhs_symbols.intersection(self.tainted_symbols)
@@ -215,7 +215,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
 
         self.generic_visit(node)
 
-    def visit_Call(self, node: ast.Call):
+    def visit_Call(self, node: ast.Call) -> None:
         # 1. Arbitrary Code Execution Sinks: eval(), exec(), compile()
         if isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec", "compile"):
             args_symbols = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}

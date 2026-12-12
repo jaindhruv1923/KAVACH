@@ -17,12 +17,26 @@ from pydantic import BaseModel, Field
 
 
 def compute_sha256(content: str) -> str:
-    """Calculate SHA-256 hexadecimal hash for state verification."""
+    """Calculate SHA-256 hexadecimal hash for state verification.
+
+    Args:
+        content (str): The string content to hash.
+
+    Returns:
+        str: Hexadecimal SHA-256 hash string.
+    """
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
 def compute_file_sha256(file_path: str) -> Optional[str]:
-    """Calculate SHA-256 of file on disk if it exists."""
+    """Calculate SHA-256 of file on disk if it exists.
+
+    Args:
+        file_path (str): Path to the target file on disk.
+
+    Returns:
+        Optional[str]: Hexadecimal SHA-256 hash string if the file exists and can be read, else None.
+    """
     if not os.path.isfile(file_path):
         return None
     try:
@@ -87,7 +101,14 @@ class SagaCoordinator:
         self.total_commits_executed: int = 0
 
     def begin_transaction(self, goal: str) -> SagaTransaction:
-        """Start a new SAGA transaction context with escrow bounds."""
+        """Start a new SAGA transaction context with escrow bounds.
+
+        Args:
+            goal (str): The high-level objective of the transaction.
+
+        Returns:
+            SagaTransaction: The newly created active transaction instance.
+        """
         tx = SagaTransaction(goal=goal)
         self.active_transactions[tx.transaction_id] = tx
         self.total_transactions_managed += 1
@@ -108,6 +129,20 @@ class SagaCoordinator:
         """
         Record a forward transaction step T_i along with its corresponding
         reverse compensating transaction C_i.
+
+        Args:
+            transaction_id (str): ID of the active transaction.
+            name (str): Descriptive name of the step.
+            agent (str): Agent executing the action.
+            action_type (str): Type of action being performed.
+            target_path (str): File path targeted by the action.
+            forward_action (Dict[str, Any]): Dictionary describing the forward change.
+            compensating_action (Dict[str, Any]): Dictionary describing how to revert the change.
+            pre_sha256 (Optional[str]): Optional pre-state hash; computed automatically if None.
+            detail (str): Additional step detail.
+
+        Returns:
+            SagaStep: The recorded step model.
         """
         tx = self.active_transactions.get(transaction_id)
         if not tx:
@@ -138,6 +173,12 @@ class SagaCoordinator:
         """
         Commit all transaction steps when verification succeeds.
         Guarantees finality across workspace modifications.
+
+        Args:
+            transaction_id (str): ID of the transaction to commit.
+
+        Returns:
+            SagaTransaction: The successfully committed transaction instance.
         """
         tx = self.active_transactions.get(transaction_id)
         if not tx:
@@ -159,6 +200,13 @@ class SagaCoordinator:
         Execute compensating transactions in exact reverse order:
         C_{k-1}, C_{k-2}, ..., C_1
         Restores workspace files to their exact pre-transaction SHA-256 state.
+
+        Args:
+            transaction_id (str): ID of the transaction to roll back.
+            reason (str): Reason for triggering the rollback.
+
+        Returns:
+            SagaTransaction: The rolled-back transaction instance.
         """
         tx = self.active_transactions.get(transaction_id)
         if not tx:
@@ -230,6 +278,12 @@ class SagaCoordinator:
         """
         Simulate an atomic SAGA transaction where DevOpsCoder authors an edit that
         subsequently violates invariants, triggering automated reverse compensation.
+
+        Args:
+            test_file_rel (str): Relative path to temporary file used for simulation.
+
+        Returns:
+            Dict[str, Any]: Dictionary detailing simulation results and metrics.
         """
         abs_target = os.path.abspath(os.path.join(self.workspace_root, test_file_rel))
 
