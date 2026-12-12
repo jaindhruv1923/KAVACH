@@ -1,6 +1,5 @@
 import importlib.util
 import json
-import os
 import sys
 import unittest
 from enum import Enum
