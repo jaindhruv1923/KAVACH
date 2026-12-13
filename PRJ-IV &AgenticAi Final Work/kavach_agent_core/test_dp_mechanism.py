@@ -20,14 +20,14 @@ def test_laplace_sampling_properties():
     Verify Laplace random variable generation matches theoretical moments:
     Mean E[Y] = 0, Variance Var(Y) = 2*b^2.
     """
-    b = 2.0
-    samples = [sample_laplace(mu=0.0, b=b) for _ in range(3000)]
+    b_scale = 2.0
+    samples = [sample_laplace(mu=0.0, b=b_scale) for _ in range(3000)]
     mean = sum(samples) / len(samples)
     variance = sum((x - mean) ** 2 for x in samples) / len(samples)
 
     # Statistical bounds (p < 0.01 tolerance)
     assert abs(mean) < 0.25, f"Laplace mean {mean} deviates significantly from 0.0"
-    expected_variance = 2.0 * (b ** 2)  # 8.0
+    expected_variance = 2.0 * (b_scale ** 2)  # 8.0
     assert 6.0 < variance < 10.5, f"Laplace variance {variance} deviates from expected {expected_variance}"
 
 
