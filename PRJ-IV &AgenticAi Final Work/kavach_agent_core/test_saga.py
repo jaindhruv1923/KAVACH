@@ -124,9 +124,9 @@ def test_saga_delete_file_compensation(tmp_path):
 
 def test_saga_simulation_engine():
     """Verify the end-to-end SAGA simulation method."""
-    res = GLOBAL_SAGA_COORDINATOR.simulate_saga_failure_and_rollback()
-    assert res["success"] is True
-    assert res["state"] == "ROLLED_BACK"
-    assert res["is_clean_restored"] is True
-    assert res["mathematical_invariant"]["satisfied"] is True
-    assert res["compensations_executed_count"] >= 1
+    simulation_result = GLOBAL_SAGA_COORDINATOR.simulate_saga_failure_and_rollback()
+    assert simulation_result["success"] is True
+    assert simulation_result["state"] == "ROLLED_BACK"
+    assert simulation_result["is_clean_restored"] is True
+    assert simulation_result["mathematical_invariant"]["satisfied"] is True
+    assert simulation_result["compensations_executed_count"] >= 1

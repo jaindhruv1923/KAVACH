@@ -53,6 +53,8 @@ class TestGenerateMetrics(unittest.TestCase):
 
     def test_get_machine_specs(self):
         specs = generate_metrics.get_machine_specs()
+        if not isinstance(specs, dict):
+            specs = {}
         self.assertIn("os", specs)
         self.assertIn("platform", specs)
         self.assertIn("architecture", specs)
@@ -60,7 +62,7 @@ class TestGenerateMetrics(unittest.TestCase):
         self.assertIn("cpu_cores_logical", specs)
         self.assertIn("ram_gb_total", specs)
         self.assertIn("python_version", specs)
-        self.assertIsInstance(specs["cpu_cores_logical"], int)
+        self.assertIsInstance(specs.get("cpu_cores_logical", 0), int)
 
     def test_get_endpoint_metrics(self):
         mock_route1 = MagicMock()
