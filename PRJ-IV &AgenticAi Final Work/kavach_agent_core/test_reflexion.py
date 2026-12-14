@@ -18,8 +18,9 @@ def test_reflexion_engine_pytest_diagnosis():
         cycle_number=1,
     )
 
+    assert episode is not None
     assert episode.trigger_event == "PYTEST_ASSERTION_FAILED"
-    assert "assertion failure" in episode.root_cause_diagnosis.lower()
+    assert episode.root_cause_diagnosis is not None and "assertion failure" in episode.root_cause_diagnosis.lower()
     assert episode.loss_before == 1.0
     assert episode.loss_after == 0.0
     assert episode.status == "RESOLVED"
@@ -36,8 +37,10 @@ def test_reflexion_engine_ast_vulnerability_diagnosis():
         cycle_number=1,
     )
 
+    assert episode is not None
     assert episode.trigger_event == "AST_VULNERABILITY_DETECTED"
-    assert "ast nodevisitor" in episode.root_cause_diagnosis.lower()
+    assert episode.root_cause_diagnosis is not None and "ast nodevisitor" in episode.root_cause_diagnosis.lower()
+    assert episode.corrective_input is not None and "replacement_string" in episode.corrective_input
     assert "safe_eval_ast" in episode.corrective_input["replacement_string"]
 
 
@@ -60,6 +63,7 @@ def test_reflexion_memory_verbal_context():
     assert memory.total_corrections_resolved == 1
 
     context = memory.get_verbal_refinement_context()
+    assert context is not None
     assert "[ADAPTIVE REFLEXION MEMORY" in context
     assert "Cycle #1" in context
     assert "DevOpsCoder" in context
@@ -74,4 +78,5 @@ def test_reflexion_budget_capping():
         observation={"error": "Disk failure"},
         cycle_number=5,  # Exceeds budget of 3
     )
+    assert episode is not None
     assert episode.cycle_number == 3
