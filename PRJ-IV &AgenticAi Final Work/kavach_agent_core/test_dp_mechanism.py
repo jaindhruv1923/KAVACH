@@ -22,8 +22,10 @@ def test_laplace_sampling_properties():
     """
     b_scale = 2.0
     samples = [sample_laplace(mu=0.0, b=b_scale) for _ in range(3000)]
-    mean = sum(samples) / len(samples)
-    variance = sum((x - mean) ** 2 for x in samples) / len(samples)
+    assert samples, "Samples collection cannot be empty"
+    sample_count = len(samples)
+    mean = sum(samples) / sample_count
+    variance = sum((x - mean) ** 2 for x in samples) / sample_count
 
     # Statistical bounds (p < 0.01 tolerance)
     assert abs(mean) < 0.25, f"Laplace mean {mean} deviates significantly from 0.0"
