@@ -6,7 +6,7 @@ and automatic circuit-breaking when abnormal token velocity spikes are detected.
 """
 
 import time
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
 
 
 class DenialOfWalletGuard:
@@ -26,6 +26,10 @@ class DenialOfWalletGuard:
         """Audits token request against sliding-window capacity and financial budget."""
         t0 = time.perf_counter()
         now = time.time()
+
+        # Input sanitization to prevent negative values
+        estimated_tokens = max(0, int(estimated_tokens))
+        estimated_cost_usd = max(0.0, float(estimated_cost_usd))
 
         # Evict older than 60 seconds
         self.token_window = [(ts, tok) for ts, tok in self.token_window if now - ts <= 60.0]
@@ -75,4 +79,3 @@ class DenialOfWalletGuard:
             "circuit_breaker_status": "CLOSED_HEALTHY",
             "execution_time_ms": round((time.perf_counter() - t0) * 1000, 3)
         }
-

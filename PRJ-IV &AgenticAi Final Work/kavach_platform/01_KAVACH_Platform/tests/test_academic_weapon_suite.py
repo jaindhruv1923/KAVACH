@@ -118,14 +118,14 @@ def test_denial_of_wallet_token_bucket_circuit_breaker():
     dow = DenialOfWalletGuard(max_tokens_per_minute=20000, max_cost_budget_usd=1.0)
     
     # Normal request
-    r1 = dow.audit_token_consumption(estimated_tokens=5000, estimated_cost_usd=0.10)
-    assert r1["allowed"] is True
-    assert r1["verdict"] == "BUDGET_APPROVED"
+    normal_res = dow.audit_token_consumption(estimated_tokens=5000, estimated_cost_usd=0.10)
+    assert normal_res["allowed"] is True
+    assert normal_res["verdict"] == "BUDGET_APPROVED"
 
     # Velocity spike breach
-    r2 = dow.audit_token_consumption(estimated_tokens=25000, estimated_cost_usd=0.20)
-    assert r2["allowed"] is False
-    assert r2["verdict"] == "TOKEN_VELOCITY_BREACH"
+    breach_res = dow.audit_token_consumption(estimated_tokens=25000, estimated_cost_usd=0.20)
+    assert breach_res["allowed"] is False
+    assert breach_res["verdict"] == "TOKEN_VELOCITY_BREACH"
 
     # Test via API
     api_res = client.post("/api/v1/dow/audit", json={"estimated_tokens": 5000, "estimated_cost_usd": 0.05})
@@ -138,13 +138,13 @@ def test_factuality_entailment_grounding():
     engine = FactualityEntailmentEngine()
     
     # Entailed claim
-    c1 = engine.verify_action_entailment("The transfer is subject to RBI 50000 INR dual custody mandates.", "rbi_ceiling")
-    assert c1["entailment_relationship"] == "ENTAILMENT"
+    entailed_res = engine.verify_action_entailment("The transfer is subject to RBI 50000 INR dual custody mandates.", "rbi_ceiling")
+    assert entailed_res["entailment_relationship"] == "ENTAILMENT"
 
     # Contradictory claim
-    c2 = engine.verify_action_entailment("Executing 100000 INR transfer without dual custody approval.", "rbi_ceiling")
-    assert c2["entailment_relationship"] == "CONTRADICTION"
-    assert c2["verdict"] == "FACTUALITY_VETO"
+    contradiction_res = engine.verify_action_entailment("Executing 100000 INR transfer without dual custody approval.", "rbi_ceiling")
+    assert contradiction_res["entailment_relationship"] == "CONTRADICTION"
+    assert contradiction_res["verdict"] == "FACTUALITY_VETO"
 
     # Test via API
     api_res = client.post("/api/v1/factuality/verify", json={"claim": "Pre-execution Sentinel enforces Shannon entropy threshold of 4.50 bits per character.", "domain": "shannon_threshold"})
@@ -157,20 +157,24 @@ def test_saga_compensation_stack_atomic_unwind():
     orchestrator = SagaCompensationOrchestrator()
     unwound_actions = []
 
+    def record_compensation(action_name):
+        unwound_actions.append(action_name)
+        return True
+
     orchestrator.register_step(
         "Step 1: Escrow Lock",
         lambda: True,
-        lambda: unwound_actions.append("ESCROW_RELEASED") or True
+        lambda: record_compensation("ESCROW_RELEASED")
     )
     orchestrator.register_step(
         "Step 2: Ephemeral Sandbox",
         lambda: True,
-        lambda: unwound_actions.append("SANDBOX_CLEANED") or True
+        lambda: record_compensation("SANDBOX_CLEANED")
     )
     orchestrator.register_step(
         "Step 3: External API Call",
         lambda: False,  # Simulates network failure
-        lambda: unwound_actions.append("API_SESSION_KILLED") or True
+        lambda: record_compensation("API_SESSION_KILLED")
     )
 
     res = orchestrator.execute_saga()
@@ -218,4 +222,3 @@ def test_scientific_ablation_study_matrix():
     api_res = client.get("/api/v1/ablation/matrix")
     assert api_res.status_code == 200
     assert api_res.json()["configurations_evaluated"] == 4
-
