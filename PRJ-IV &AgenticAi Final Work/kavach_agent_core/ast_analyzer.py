@@ -148,20 +148,24 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
         self.sinks_found: List[Dict[str, Any]] = []
         self.imports_analyzed: List[Dict[str, Any]] = []
 
+    @staticmethod
+    def _extract_name_symbols(node: ast.AST) -> Set[str]:
+        return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+    def _record_slopsquat_if_found(self, package_name: str, line_no: int) -> None:
+        squat = check_supply_chain_slopsquatting(package_name)
+        if squat:
+            squat["line"] = line_no
+            self.imports_analyzed.append(squat)
+
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
-            squat = check_supply_chain_slopsquatting(alias.name)
-            if squat:
-                squat["line"] = node.lineno
-                self.imports_analyzed.append(squat)
+            self._record_slopsquat_if_found(alias.name, node.lineno)
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         if node.module:
-            squat = check_supply_chain_slopsquatting(node.module)
-            if squat:
-                squat["line"] = node.lineno
-                self.imports_analyzed.append(squat)
+            self._record_slopsquat_if_found(node.module, node.lineno)
         self.generic_visit(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
@@ -183,7 +187,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign) -> None:
         # Track variable assignments where right-hand side contains tainted symbol
-        rhs_symbols = {n.id for n in ast.walk(node.value) if isinstance(n, ast.Name)}
+        rhs_symbols = self._extract_name_symbols(node.value)
         rhs_tainted = rhs_symbols.intersection(self.tainted_symbols)
 
         # Check for direct input() calls
@@ -218,7 +222,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
     def visit_Call(self, node: ast.Call) -> None:
         # 1. Arbitrary Code Execution Sinks: eval(), exec(), compile()
         if isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec", "compile"):
-            args_symbols = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+            args_symbols = self._extract_name_symbols(node)
             tainted_args = args_symbols.intersection(self.tainted_symbols)
             is_tainted_reach = bool(tainted_args) or len(node.args) > 0
 
@@ -236,7 +240,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
         # 2. Command Injection Sinks: os.system(), os.popen()
         elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "os":
             if node.func.attr in ("system", "popen"):
-                args_symbols = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+                args_symbols = self._extract_name_symbols(node)
                 tainted_args = args_symbols.intersection(self.tainted_symbols)
                 self.sinks_found.append({
                     "line": node.lineno,
