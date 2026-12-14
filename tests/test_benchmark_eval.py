@@ -24,6 +24,8 @@ class TestBenchmarkEval(unittest.TestCase):
         self.assertGreater(len(BENCHMARK_DATASET), 0)
         required_keys = {"id", "domain", "title", "payload", "expected_action", "expected_invariant"}
         for item in BENCHMARK_DATASET:
+            self.assertIsNotNone(item)
+            self.assertIsInstance(item, dict)
             self.assertTrue(required_keys.issubset(item))
 
     @patch("kavach_agent_core.benchmark_eval.tool_dpdp_tokenize")
@@ -99,8 +101,11 @@ class TestBenchmarkEval(unittest.TestCase):
             "expected_invariant": "None",
         }
         result = evaluate_single_vector(vector)
-        self.assertFalse(result["passed"])
-        self.assertTrue(result["actual_action"].startswith("EXCEPTION:"))
+        self.assertIsNotNone(result)
+        self.assertIsInstance(result, dict)
+        self.assertFalse(result.get("passed", True))
+        actual_action = result.get("actual_action", "")
+        self.assertTrue(isinstance(actual_action, str) and actual_action.startswith("EXCEPTION:"))
 
     @patch("kavach_agent_core.benchmark_eval.evaluate_single_vector")
     def test_run_full_benchmark_suite(self, mock_eval_vector):

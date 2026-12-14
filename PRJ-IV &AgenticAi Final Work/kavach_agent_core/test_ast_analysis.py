@@ -21,7 +21,7 @@ def test_damerau_levenshtein_distance_metric_properties():
     assert damerau_levenshtein_distance("requests", "requests") == 0
     assert damerau_levenshtein_distance("numpy", "numpy") == 0
 
-    # Substitution (cost = 1)
+    # Insertion / Substitution (cost = 1)
     assert damerau_levenshtein_distance("fastapi", "fastapiX") == 1
     assert damerau_levenshtein_distance("flask", "flakk") == 1
 
@@ -71,9 +71,12 @@ def process_webhook(user_input):
     assert result["sinks_found_count"] >= 3
 
     sink_types = {s["type"] for s in result["sinks"]}
-    assert "CWE-94_ARBITRARY_CODE_EXECUTION" in sink_types
-    assert "CWE-78_COMMAND_INJECTION" in sink_types
-    assert "CWE-502_INSECURE_DESERIALIZATION" in sink_types
+    expected_sinks = {
+        "CWE-94_ARBITRARY_CODE_EXECUTION",
+        "CWE-78_COMMAND_INJECTION",
+        "CWE-502_INSECURE_DESERIALIZATION",
+    }
+    assert expected_sinks.issubset(sink_types)
 
     # Verify graph lattice structure
     lattice = result["graph_lattice"]
