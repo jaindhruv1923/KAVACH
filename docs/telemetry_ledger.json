@@ -2,177 +2,155 @@
   {
     "timestamp": "2026-12-14T20:34:23Z",
     "date": "2026-12-14",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2926,
-    "digest": "7d932d29b09ee7c8"
+    "digest": "7d932d29b09ee7c8",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-13T18:55:01Z",
     "date": "2026-12-13",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2517,
-    "digest": "a68d4198b97f6736"
+    "digest": "a68d4198b97f6736",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-12T19:23:43Z",
     "date": "2026-12-12",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3776,
-    "digest": "ad6291018af2bd30"
+    "digest": "ad6291018af2bd30",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-11T20:35:50Z",
     "date": "2026-12-11",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3572,
-    "digest": "35f3487565c2b347"
+    "digest": "35f3487565c2b347",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-10T19:22:38Z",
     "date": "2026-12-10",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2627,
-    "digest": "d086b806a8d2bdd3"
+    "digest": "d086b806a8d2bdd3",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-09T17:44:01Z",
     "date": "2026-12-09",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3283,
-    "digest": "1e398f2e58368266"
+    "digest": "1e398f2e58368266",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-08T15:16:58Z",
     "date": "2026-12-08",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2754,
-    "digest": "1c614b2776377249"
+    "digest": "1c614b2776377249",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-07T14:52:51Z",
     "date": "2026-12-07",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2641,
-    "digest": "1252cd61b11c6736"
+    "digest": "1252cd61b11c6736",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-06T13:01:24Z",
     "date": "2026-12-06",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2786,
-    "digest": "59e4116289aff00e"
+    "digest": "59e4116289aff00e",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-05T13:05:25Z",
     "date": "2026-12-05",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3736,
-    "digest": "1dbccf939646fce6"
+    "digest": "1dbccf939646fce6",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-04T05:02:18Z",
     "date": "2026-12-04",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.389,
-    "digest": "10f4668b1cda9dba"
+    "digest": "10f4668b1cda9dba",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-03T03:34:12Z",
     "date": "2026-12-03",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.4261,
-    "digest": "f2c5fd9521b8bed0"
+    "digest": "f2c5fd9521b8bed0",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-12-01T22:22:23Z",
     "date": "2026-12-01",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2541,
-    "digest": "bd7261079c3e195c"
+    "digest": "bd7261079c3e195c",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-30T15:02:11Z",
     "date": "2026-11-30",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2514,
-    "digest": "92e8bcee572743fa"
+    "digest": "92e8bcee572743fa",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-29T13:04:26Z",
     "date": "2026-11-29",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3777,
-    "digest": "481e6f8bd35dbca2"
+    "digest": "481e6f8bd35dbca2",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-28T12:48:40Z",
     "date": "2026-11-28",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.2816,
-    "digest": "4986503cb05492d2"
+    "digest": "4986503cb05492d2",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-27T13:36:56Z",
     "date": "2026-11-27",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.271,
-    "digest": "401e0ce9796df629"
+    "digest": "401e0ce9796df629",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-26T13:39:57Z",
     "date": "2026-11-26",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.1982,
-    "digest": "666a41f600baab2c"
+    "digest": "666a41f600baab2c",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-25T14:00:14Z",
     "date": "2026-11-25",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3538,
-    "digest": "3a56e33adb9927fb"
+    "digest": "3a56e33adb9927fb",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-24T14:39:42Z",
     "date": "2026-11-24",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3739,
-    "digest": "bf8186fb3151cb29"
+    "digest": "bf8186fb3151cb29",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-23T14:12:52Z",
     "date": "2026-11-23",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.1982,
-    "digest": "5793133f0dfbce22"
+    "digest": "5793133f0dfbce22",
+    "samples_matched": "5/5"
   },
   {
     "timestamp": "2026-11-22T12:22:34Z",
     "date": "2026-11-22",
-    "threats_blocked": "100.0%",
-    "fsm_stages": 10,
     "latency_ms": 0.3463,
-    "digest": "be131396e7002287"
+    "digest": "be131396e7002287",
+    "samples_matched": "5/5"
   }
 ]
