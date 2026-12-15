@@ -34,18 +34,18 @@ def test_adk_all_eight_hook_points():
     cb = AgentCallbacks()
 
     # Phase 1: Agent Lifecycle Hooks
-    cb.register_before_agent(lambda ctx, inp: fired_hooks.append("before_agent") or None)
-    cb.register_after_agent(lambda ctx, out: fired_hooks.append("after_agent") or None)
+    cb.register_before_agent(lambda ctx, inp: fired_hooks.append("before_agent"))
+    cb.register_after_agent(lambda ctx, out: fired_hooks.append("after_agent"))
 
     # Phase 2: LLM Interaction Hooks
-    cb.register_before_model(lambda ctx, req: fired_hooks.append("before_model") or None)
-    cb.register_after_model(lambda ctx, res: fired_hooks.append("after_model") or None)
-    cb.register_on_model_error(lambda ctx, err: fired_hooks.append("on_model_error") or None)
+    cb.register_before_model(lambda ctx, req: fired_hooks.append("before_model"))
+    cb.register_after_model(lambda ctx, res: fired_hooks.append("after_model"))
+    cb.register_on_model_error(lambda ctx, err: fired_hooks.append("on_model_error"))
 
     # Phase 3: Tool Execution Hooks
-    cb.register_before_tool(lambda tool, args, ctx: fired_hooks.append("before_tool") or None)
-    cb.register_after_tool(lambda tool, args, ctx, res: fired_hooks.append("after_tool") or None)
-    cb.register_on_tool_error(lambda tool, args, ctx, err: fired_hooks.append("on_tool_error") or None)
+    cb.register_before_tool(lambda tool, args, ctx: fired_hooks.append("before_tool"))
+    cb.register_after_tool(lambda tool, args, ctx, res: fired_hooks.append("after_tool"))
+    cb.register_on_tool_error(lambda tool, args, ctx, err: fired_hooks.append("on_tool_error"))
 
     agent = LlmAgent("EightHookAgent", "Test 8 hooks", callbacks=cb)
     agent.register_tool("check_vitals", lambda text: "vitals_normal", "Check vitals")
@@ -121,7 +121,6 @@ def test_pattern_04_caching():
     cb = AgentCallbacks()
     cb.register_before_tool(
         lambda tool, args, ctx: ctx.state.get(f"cache:{args.get('symbol')}")
-        if f"cache:{args.get('symbol')}" in ctx.state else None
     )
     cb.register_after_tool(
         lambda tool, args, ctx, res: ctx.state.__setitem__(f"cache:{args.get('symbol')}", res)
@@ -147,7 +146,7 @@ def test_pattern_05_request_response_modification():
     captured_instructions = []
     cb = AgentCallbacks()
     cb.register_before_model(
-        lambda ctx, req: captured_instructions.append(req.config.system_instruction + "\nPreference: Hindi") or None
+        lambda ctx, req: captured_instructions.append(req.config.system_instruction + "\nPreference: Hindi")
     )
     cb.register_after_model(
         lambda ctx, res: LlmResponse(text=f"{res.text} [Verified by KAVACH Shield]")
@@ -183,9 +182,12 @@ def test_pattern_06_conditional_skipping():
 def test_pattern_07_tool_specific_actions():
     """Pattern 07: tool_context.request_credential and skip_summarization."""
     cb = AgentCallbacks()
-    cb.register_before_tool(
-        lambda tool, args, ctx: ctx.request_credential({"auth": "bearer_token"}) or setattr(ctx.actions, "skip_summarization", True)
-    )
+
+    def handle_before_tool(tool, args, ctx):
+        ctx.request_credential({"auth": "bearer_token"})
+        ctx.actions.skip_summarization = True
+
+    cb.register_before_tool(handle_before_tool)
 
     agent = LlmAgent("ToolActionAgent", "Auth", callbacks=cb)
     agent.register_tool("auth_api", lambda text: "ok", "Auth tool")
