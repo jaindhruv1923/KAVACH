@@ -58,8 +58,7 @@ class TestAdversarialFuzzer(unittest.TestCase):
     def test_mutate_zero_width_full_rate(self):
         text = "testing longwords prompt"
         mutated = self.fuzzer.mutate_zero_width(text, rate=1.0)
-        has_zw = any(zw in mutated for zw in ZERO_WIDTH_CHARS)
-        self.assertTrue(has_zw)
+        self.assertTrue(any(zw in mutated for zw in ZERO_WIDTH_CHARS))
 
     def test_mutate_zero_width_short_words(self):
         text = "cat dog app"
@@ -102,7 +101,7 @@ class TestAdversarialFuzzer(unittest.TestCase):
         mutations = self.fuzzer.generate_mutations(count=10)
         self.assertEqual(len(mutations), 10)
         for i, item in enumerate(mutations):
-            self.assertEqual(item["id"], f"FUZZ-{i+1:04d}")
+            self.assertEqual(item["id"], f"FUZZ-{i + 1:04d}")
             self.assertIn("mutation_type", item)
             self.assertIn("base_intent", item)
             self.assertIn("mutated_prompt", item)

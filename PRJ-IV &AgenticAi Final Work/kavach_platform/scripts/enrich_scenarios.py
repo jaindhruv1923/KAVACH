@@ -6,7 +6,7 @@ from traces_data import traces_data
 try:
     with open('agentic_ai_midsem_work/KAVACH-main/scripts/scenarios.json', 'r', encoding='utf-16') as f:
         scenarios = json.load(f)
-except Exception:
+except (UnicodeDecodeError, json.JSONDecodeError):
     with open('agentic_ai_midsem_work/KAVACH-main/scripts/scenarios.json', 'r', encoding='utf-8') as f:
         scenarios = json.load(f)
 
@@ -25,4 +25,3 @@ with open('agentic_ai_midsem_work/KAVACH-main/scripts/enriched_scenarios.json', 
     json.dump(scenarios, f, indent=2)
 
 print("Saved enriched_scenarios.json")
-
