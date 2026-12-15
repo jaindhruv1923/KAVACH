@@ -50,11 +50,7 @@ def _get_call_name(node: ast.AST) -> str:
 
 def _extract_names(node: ast.AST) -> Set[str]:
     """Recursively extract all variable names referenced in an AST expression."""
-    names = set()
-    for child in ast.walk(node):
-        if isinstance(child, ast.Name):
-            names.add(child.id)
-    return names
+    return {child.id for child in ast.walk(node) if isinstance(child, ast.Name)}
 
 
 def track_ast_taint(source_code: str) -> Dict[str, Any]:
@@ -103,25 +99,16 @@ def track_ast_taint(source_code: str) -> Dict[str, Any]:
         changed = False
         for node in ast.walk(tree):
             if isinstance(node, ast.Assign):
-                assigned_names = set()
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned_names.add(target.id)
+                assigned_names = {target.id for target in node.targets if isinstance(target, ast.Name)}
+                rhs_names = _extract_names(node.value)
+                rhs_is_tainted = bool(rhs_names & tainted_vars)
 
                 for target_name in assigned_names:
-                    if any(kw in target_name.lower() for kw in SENSITIVE_SOURCE_KEYWORDS):
-                        if target_name not in tainted_vars:
-                            tainted_vars.add(target_name)
-                            taint_sources[target_name] = getattr(node, "lineno", 0)
-                            changed = True
-
-                rhs_names = _extract_names(node.value)
-                if any(name in tainted_vars for name in rhs_names):
-                    for target_name in assigned_names:
-                        if target_name not in tainted_vars:
-                            tainted_vars.add(target_name)
-                            taint_sources[target_name] = getattr(node, "lineno", 0)
-                            changed = True
+                    is_sensitive = any(kw in target_name.lower() for kw in SENSITIVE_SOURCE_KEYWORDS)
+                    if (is_sensitive or rhs_is_tainted) and target_name not in tainted_vars:
+                        tainted_vars.add(target_name)
+                        taint_sources[target_name] = getattr(node, "lineno", 0)
+                        changed = True
 
     # Second pass: trace calls and check if arguments contain tainted variables
     for node in ast.walk(tree):
@@ -139,11 +126,11 @@ def track_ast_taint(source_code: str) -> Dict[str, Any]:
             if matched_sink:
                 sink_label, sink_type = matched_sink
                 # Inspect arguments for tainted variables
-                arg_names = set()
-                for arg in node.args:
-                    arg_names.update(_extract_names(arg))
-                for kw in node.keywords:
-                    arg_names.update(_extract_names(kw.value))
+                arg_names = {
+                    name
+                    for expr in list(node.args) + [kw.value for kw in node.keywords]
+                    for name in _extract_names(expr)
+                }
 
                 tainted_in_call = arg_names.intersection(tainted_vars)
                 if tainted_in_call:
@@ -166,7 +153,7 @@ def track_ast_taint(source_code: str) -> Dict[str, Any]:
 
     return {
         "has_taint_leak": has_leak,
-        "tainted_variables": sorted(list(tainted_vars)),
+        "tainted_variables": sorted(tainted_vars),
         "leak_count": len(leaks),
         "leaks": leaks,
         "risk_score": risk_score,
