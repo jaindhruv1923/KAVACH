@@ -80,7 +80,7 @@ class BankAccount:
 
         return {
             "account_number": acc_display,
-            "raw_account_number": self.account_number,
+            "raw_account_number": acc_display if mask_sensitive else self.account_number,
             "holder_name": self.holder_name,
             "account_type": self.account_type,
             "balance": round(self.balance, 2),
