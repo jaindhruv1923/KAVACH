@@ -61,9 +61,10 @@ def execute_tot(
     # Evaluate states using heuristic scoring (security, modularity, blast radius)
     for node in candidates_d1:
         # Score based on zero-trust principles: decoupled adapter gets higher score
-        if "Decoupled" in node["thought"]:
+        thought_text = node["thought"]
+        if "Decoupled" in thought_text:
             score = 0.94
-        elif "Event-driven" in node["thought"]:
+        elif "Event-driven" in thought_text:
             score = 0.86
         else:
             score = 0.62  # Monolithic inline is riskier
@@ -243,7 +244,9 @@ def compare_all_reasoning_strategies(query: str) -> Dict[str, Any]:
                 "strategy": "Tree-of-Thought (ToT)",
                 "paradigm": "Multi-Branch Exploration & Heuristic Pruning",
                 "steps_or_nodes": tot_res["total_nodes_evaluated"],
-                "duration_ms": tot_res["duration_ms"],
+                "duration_ms": tot_res[
+                    "duration_ms"
+                ],
                 "key_benefit": "Global state optimization avoiding local minima"
             },
             {
