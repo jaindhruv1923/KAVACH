@@ -87,7 +87,7 @@ def execute_sandboxed_command(
             "blocked": True,
             "exit_code": 126,
             "stdout": "",
-            "stderr": f"Sandbox Policy Violation: Command blocked due to threats: {[t['threat_type'] for t in safety['threats']]}",
+            "stderr": f"Sandbox Policy Violation: Command blocked due to threats: {[t["threat_type"] for t in safety["threats"]]}",
             "threats": safety["threats"],
             "duration_ms": 0.0
         }
@@ -101,6 +101,8 @@ def execute_sandboxed_command(
             shell=True,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout_sec,
             env=clean_env,
             cwd=cwd
