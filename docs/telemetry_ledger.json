@@ -1,5 +1,12 @@
 [
   {
+    "timestamp": "2026-12-17T10:50:44Z",
+    "date": "2026-12-17",
+    "samples_matched": "5/5",
+    "latency_ms": 0.2752,
+    "digest": "c1e30d93d776ff39"
+  },
+  {
     "timestamp": "2026-12-16T15:11:36Z",
     "date": "2026-12-16",
     "samples_matched": "5/5",
