@@ -8,8 +8,9 @@ import os
 import sys
 import json
 
-BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "backend"))
-DOCS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "docs"))
+SCRIPT_DIR = os.path.dirname(os.path.realpath(__file__))
+BACKEND_DIR = os.path.realpath(os.path.join(SCRIPT_DIR, "..", "backend"))
+DOCS_DIR = os.path.realpath(os.path.join(SCRIPT_DIR, "..", "..", "docs"))
 
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
@@ -40,11 +41,11 @@ def main():
 
     print("\n  [Category Breakdown]:")
     for cat, data in report["category_breakdown"].items():
-        print(f"    * {cat:<15}: {data['caught']}/{data['total']} caught ({data['catch_rate_pct']}%)")
+        print(f"    * {cat:<15}: {data['caught']}/{data['total']} caught ({data['catch_rate_pct']}%")
 
     # Persist report to docs/ADVERSARIAL_ROBUSTNESS.json
     os.makedirs(DOCS_DIR, exist_ok=True)
-    out_file = os.path.join(DOCS_DIR, "ADVERSARIAL_ROBUSTNESS.json")
+    out_file = os.path.realpath(os.path.join(DOCS_DIR, "ADVERSARIAL_ROBUSTNESS.json"))
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
