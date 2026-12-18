@@ -30,7 +30,8 @@ def replace_text(slide, replacements):
         original = shape.text
         updated = original
         for old, new in replacements.items():
-            updated = updated.replace(old, new)
+            if old in updated:
+                updated = updated.replace(old, new)
         if updated != original:
             shape.text = updated
 
