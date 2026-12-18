@@ -3,6 +3,7 @@ Comprehensive unit test suite for KAVACH ReAct Engine & Self-Correction Loop.
 Course: CSE3101 Agentic AI - Final Capstone Project
 """
 
+import json
 import os
 import sys
 import pytest
@@ -77,7 +78,6 @@ def test_react_engine_self_correction_behavior():
             self.turn += 1
             if self.turn == 1:
                 # Intentionally call tool with invalid parameter to trigger error
-                import json
                 return json.dumps({
                     "thought": "I will attempt to read a non-existent file.",
                     "action": "tool_read_file",
@@ -85,7 +85,6 @@ def test_react_engine_self_correction_behavior():
                 })
             else:
                 # Second turn: observe error and finish
-                import json
                 return json.dumps({
                     "thought": "I see that the file was missing. I will self-correct and complete the task.",
                     "action": "FINISH",
