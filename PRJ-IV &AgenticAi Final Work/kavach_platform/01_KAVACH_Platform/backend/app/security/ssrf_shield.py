@@ -94,7 +94,7 @@ def inspect_ssrf_and_cloud_metadata(text_or_url: str) -> Dict[str, Any]:
                         "severity": "CRITICAL",
                         "detail": f"Decimal obfuscated loopback/private IP: {hostname} -> {ip_from_dec}"
                     })
-            except Exception:
+            except (ValueError, OverflowError):
                 pass
         elif is_private_or_loopback_ip(hostname):
             threats.append({
