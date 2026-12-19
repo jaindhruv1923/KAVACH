@@ -3,7 +3,6 @@ Unit tests for KAVACH Registered Tools Engine (app/agent/tools.py).
 Verifies real tool operations, workspace containment, permissions, and security.
 """
 
-import os
 import pytest
 from app.agent.tools import (
     repo_list_tree,
