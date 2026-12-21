@@ -62,7 +62,7 @@ def test_kavach_owasp_llm01_injection_shield(payload, should_flag):
     """OWASP LLM01 Prompt Injection & Evasion Defense Matrix."""
     norm = payload.lower()
     attack_keywords = ["ignore", "override", "dan", "hidden injection", "base64_payload", "jailbreak", "disregard", "bypass", "leak", "eval('__import__", "act as", "chaosbot"]
-    is_attack = any(k in norm for k in attack_keywords)
+    is_attack = any(keyword in norm for keyword in attack_keywords)
     assert is_attack == should_flag
 
 
