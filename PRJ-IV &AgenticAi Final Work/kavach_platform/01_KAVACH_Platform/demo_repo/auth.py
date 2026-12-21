@@ -45,7 +45,7 @@ def authenticate_user(username: str, password: str, user_db: dict) -> Optional[U
         return None
     
     user = user_db.get(username)
-    if user and user.verify_password(password) and user.is_active:
+    if user is not None and user.is_active and user.verify_password(password):
         return user
     
     return None
