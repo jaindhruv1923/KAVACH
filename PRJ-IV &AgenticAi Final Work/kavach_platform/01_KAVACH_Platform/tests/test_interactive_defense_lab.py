@@ -13,11 +13,8 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.agent.interactive_suite import (
     run_break_and_heal_demo,
-    get_self_heal_scenarios,
     get_react_step,
-    get_react_debugger_presets,
     simulate_red_team_attack,
-    get_red_team_presets,
     run_held_out_evaluation,
     parse_multilingual_prompt
 )
