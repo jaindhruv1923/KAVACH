@@ -33,7 +33,6 @@ def test_mcp_client_list_tools():
 
 def test_mcp_client_call_calculator():
     client = MCPClient()
-    # Test Shannon Entropy calculation via MCP
     res = client.call_tool(
         "mcp_calculator",
         {"operation": "entropy", "params": {"text": "A" * 100}}
@@ -41,7 +40,7 @@ def test_mcp_client_call_calculator():
     assert "calculation" in res
     calc = res["calculation"]
     assert calc["operation"] == "shannon_entropy"
-    assert calc["entropy_value"] == 0.0  # Zero entropy for identical characters
+    assert calc["entropy_value"] == 0.0
 
 
 def test_mcp_client_call_file_parser():
@@ -69,7 +68,6 @@ def test_bridge_mcp_tools_into_agent_registry():
     assert count >= 5
     assert "mcp_calculator" in TOOLS_REGISTRY or "mcp_mcp_calculator" in TOOLS_REGISTRY
 
-    # Call bridged tool through standard agent tool interface
     key = "mcp_calculator" if "mcp_calculator" in TOOLS_REGISTRY else "mcp_mcp_calculator"
     invoker = TOOLS_REGISTRY[key]
     out = invoker(operation="entropy", params={"text": "random_unpredictable_key_12345!@#$%"})
@@ -84,7 +82,7 @@ def test_a2a_protocol_envelope_and_signature():
         payload={"task": "inspect_code", "target": "main.py"}
     )
     assert msg.signature is not None
-    assert len(msg.signature) == 64  # SHA-256 hex string
+    assert len(msg.signature) == 64
 
     serialized = msg.to_dict()
     assert serialized["sender_agent_id"] == "adk_planner"
