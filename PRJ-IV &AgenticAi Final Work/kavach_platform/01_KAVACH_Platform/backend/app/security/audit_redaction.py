@@ -1,5 +1,5 @@
 """
-Audit/history redaction (Part 2 — addresses Limitation #12: "Audit Logs
+Audit/history redaction (Part 2 -- addresses Limitation #12: "Audit Logs
 Can Become a Secondary Leakage Channel").
 
 Before: the orchestrator's `history` log stored raw request/context text
@@ -8,6 +8,7 @@ leak through the audit trail itself. After: any text stored in audit/
 history is passed through this redactor first.
 """
 
+from typing import Dict, List, Any
 from app.security.detector import detect_pii
 from app.security.secret_detector import detect_secrets
 
@@ -21,13 +22,13 @@ def redact_text(text: str) -> str:
     if not text:
         return text
 
-    findings = detect_pii(text) + detect_secrets(text)
-    redacted = text
+    findings: List[Dict[str, Any]] = detect_pii(text) + detect_secrets(text)
+    redacted: str = text
     # Replace longest values first so a shorter value that happens to be a
     # substring of a longer one doesn't get partially redacted first.
-    for finding in sorted(findings, key=lambda f: len(f["value"]), reverse=True):
-        value = finding["value"]
-        category = finding["category"]
+    for finding in sorted(findings, key=lambda f: len(str(f["value"])), reverse=True):
+        value: str = finding["value"]
+        category: str = finding["category"]
         redacted = redacted.replace(value, f"[REDACTED:{category}]")
 
     return redacted
