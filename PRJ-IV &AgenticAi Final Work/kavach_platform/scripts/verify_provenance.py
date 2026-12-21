@@ -74,7 +74,7 @@ class MerkleTreeVerifier:
                             return data
                         elif isinstance(data, dict) and "events" in data:
                             return data["events"]
-                except Exception:
+                except (OSError, json.JSONDecodeError, KeyError):
                     pass
 
         # If disk mirrors are empty, generate canonical sample events for demonstration audit
