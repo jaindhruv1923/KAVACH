@@ -4,6 +4,7 @@ A daily self-test that each of 5 regex guardrail patterns still matches its own 
 
 | Timestamp (UTC) | Date | Patterns | Samples matched | Latency | Status | Digest |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| `2026-12-21T11:37:22Z` | 2026-12-21 | 5 | 5/5 | 0.3415 ms | PASS | `f83cb0b5c7dc6579` |
 | `2026-12-20T09:58:26Z` | 2026-12-20 | 5 | 5/5 | 0.2491 ms | PASS | `963e2bc47d95f27a` |
 | `2026-12-19T09:55:06Z` | 2026-12-19 | 5 | 5/5 | 0.3044 ms | PASS | `736af3c6163f52ad` |
 | `2026-12-18T10:24:17Z` | 2026-12-18 | 5 | 5/5 | 0.2711 ms | PASS | `f6bb0e1cb196759d` |
