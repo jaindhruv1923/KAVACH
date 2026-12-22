@@ -135,7 +135,7 @@ class ReflexionMemoryEngine:
             "task_id": task_id,
             "goal": goal,
             "trajectory": trajectory,
-            "outcome": outcome,  # SUCCESS, FAILURE, REVERTED
+            "outcome": outcome,
             "error_context": error_context,
             "domain": domain,
             "timestamp": time.time(),
@@ -143,7 +143,7 @@ class ReflexionMemoryEngine:
         self.episodic_history.append(episode)
 
         consolidation_result = None
-        if outcome in ["FAILURE", "REVERTED"]:
+        if outcome in ("FAILURE", "REVERTED"):
             consolidation_result = self.consolidate_reflection(episode)
 
         return {
@@ -162,7 +162,6 @@ class ReflexionMemoryEngine:
         goal = (episode.get("goal") or "").lower()
         domain = episode.get("domain", "general")
 
-        # Synthesize verbal lesson
         if "slopsquat" in err or "unregistered" in err or "package" in err:
             cond = "import"
             lesson = "Supply-chain warning: Do not accept hallucinated package dependencies without verifying PyPI registry."
@@ -207,7 +206,6 @@ class ReflexionMemoryEngine:
         for inv in self.semantic_invariants:
             if domain and inv.domain != domain and inv.domain != "general":
                 continue
-            # Match condition keywords
             if inv.condition_pattern in text_lower or inv.domain in text_lower:
                 inv.application_count += 1
                 matched.append(inv.to_dict())
@@ -225,7 +223,6 @@ class ReflexionMemoryEngine:
         for inv in self.semantic_invariants:
             if domain and inv.domain != domain and inv.domain != "general":
                 continue
-            # Check for forbidden actions identified in prior reflections
             if inv.condition_pattern == "aadhaar" and ("aadhaar" in plan_str or "uidai" in plan_str) and "token" not in plan_str:
                 violations.append({
                     "violation_type": "PII_LEAK_RISK",
@@ -247,7 +244,7 @@ class ReflexionMemoryEngine:
                         "remedy": "Validate package name against PyPI JSON API prior to execution.",
                     })
 
-        is_approved = len(violations) == 0
+        is_approved = not violations
         return {
             "cognitive_veto_approved": is_approved,
             "total_violations_found": len(violations),
@@ -265,6 +262,4 @@ class ReflexionMemoryEngine:
             "tier2_semantic_rules": [inv.to_dict() for inv in self.semantic_invariants],
         }
 
-
-# Global singleton instance for platform-wide memory persistence
 global_reflexion_memory = ReflexionMemoryEngine()

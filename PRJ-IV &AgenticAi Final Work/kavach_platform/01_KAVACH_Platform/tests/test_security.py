@@ -182,53 +182,48 @@ class TestGovernmentIdContextCoverage:
 class TestSecurityEvaluation:
     """Test security engine evaluation metrics."""
 
-    def test_evaluate_returns_correct_structure(self):
-        """Test that evaluate returns expected structure."""
-        result = evaluate_security()
-        
-        assert "overall" in result
-        assert "per_category" in result
-        assert "total_cases" in result
-        
-        assert "precision" in result["overall"]
-        assert "recall" in result["overall"]
-        assert "f1" in result["overall"]
+    @pytest.fixture
+    def evaluation_result(self):
+        """Fixture to compute security evaluation result for test cases."""
+        return evaluate_security()
 
-    def test_evaluate_metrics_in_range(self):
-        """Test that all metrics are in valid range [0, 1]."""
-        result = evaluate_security()
+    def test_evaluate_returns_correct_structure(self, evaluation_result):
+        """Test that evaluate returns expected structure."""
+        assert "overall" in evaluation_result
+        assert "per_category" in evaluation_result
+        assert "total_cases" in evaluation_result
         
+        assert "precision" in evaluation_result["overall"]
+        assert "recall" in evaluation_result["overall"]
+        assert "f1" in evaluation_result["overall"]
+
+    def test_evaluate_metrics_in_range(self, evaluation_result):
+        """Test that all metrics are in valid range [0, 1]."""
         for metric in ["precision", "recall", "f1"]:
-            assert 0 <= result["overall"][metric] <= 1, f"{metric} should be in [0, 1]"
+            assert 0 <= evaluation_result["overall"][metric] <= 1, f"{metric} should be in [0, 1]"
             
-            for cat_metrics in result["per_category"].values():
+            for cat_metrics in evaluation_result["per_category"].values():
                 assert 0 <= cat_metrics[metric] <= 1
 
-    def test_evaluate_coverage_all_categories(self):
+    def test_evaluate_coverage_all_categories(self, evaluation_result):
         """Test that evaluation covers key entity categories."""
-        result = evaluate_security()
-        
-        found_categories = set(result["per_category"].keys())
+        found_categories = set(evaluation_result["per_category"].keys())
         expected_subset = {"PAN", "Aadhaar-like", "phone_number", "bank_account", "email"}
         assert expected_subset.issubset(found_categories), f"Missing categories: {expected_subset - found_categories}"
 
-    def test_evaluate_tp_fp_fn_tn(self):
+    def test_evaluate_tp_fp_fn_tn(self, evaluation_result):
         """Test that confusion matrix components exist."""
-        result = evaluate_security()
-        
-        assert "true_positives" in result["overall"]
-        assert "false_positives" in result["overall"]
-        assert "false_negatives" in result["overall"]
-        assert "true_negatives" in result["overall"]
+        assert "true_positives" in evaluation_result["overall"]
+        assert "false_positives" in evaluation_result["overall"]
+        assert "false_negatives" in evaluation_result["overall"]
+        assert "true_negatives" in evaluation_result["overall"]
 
-    def test_evaluate_total_matches_counts(self):
+    def test_evaluate_total_matches_counts(self, evaluation_result):
         """Test that total cases matches the sum of counts."""
-        result = evaluate_security()
-        
-        total = result["total_cases"]
-        tp = result["overall"]["true_positives"]
-        fp = result["overall"]["false_positives"]
-        fn = result["overall"]["false_negatives"]
-        tn = result["overall"]["true_negatives"]
+        total = evaluation_result["total_cases"]
+        tp = evaluation_result["overall"]["true_positives"]
+        fp = evaluation_result["overall"]["false_positives"]
+        fn = evaluation_result["overall"]["false_negatives"]
+        tn = evaluation_result["overall"]["true_negatives"]
         
         assert total == tp + fp + fn + tn, "Total should equal sum of confusion matrix"

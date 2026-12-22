@@ -15,7 +15,7 @@ async function testHeaderAndViews(port, path) {
     `http://127.0.0.1:${port}${path}`
   ]);
 
-  await new Promise(r => setTimeout(r, 2500));
+  await new Promise(resolveTimer => setTimeout(resolveTimer, 2500));
 
   const json = await new Promise((resolve, reject) => {
     http.get(`http://127.0.0.1:${dbgPort}/json`, res => {
@@ -27,7 +27,7 @@ async function testHeaderAndViews(port, path) {
 
   const page = json.find(t => t.type === 'page');
   const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise(r => ws.onopen = r);
+  await new Promise(resolveWsOpen => ws.onopen = resolveWsOpen);
 
   let id = 1;
   function send(method, params = {}) {
@@ -47,9 +47,8 @@ async function testHeaderAndViews(port, path) {
 
   await send('Runtime.enable');
   await send('Page.enable');
-  await new Promise(r => setTimeout(r, 1200));
+  await new Promise(resolveTimer => setTimeout(resolveTimer, 1200));
 
-  // Check 1: Motion and Particle Canvas removed
   let res = await send('Runtime.evaluate', {
     expression: `(() => {
       const canvas = document.getElementById('interactive-particle-web');
@@ -63,7 +62,6 @@ async function testHeaderAndViews(port, path) {
   });
   console.log('CHECK 1 (Motion & Particle Canvas Removed):', res.result.value);
 
-  // Check 2: Improvised navbar has full text (no ...eplay cut off)
   res = await send('Runtime.evaluate', {
     expression: `(() => {
       window.activatePathwayMode('improvised');
@@ -79,7 +77,6 @@ async function testHeaderAndViews(port, path) {
   });
   console.log('CHECK 2 (Improvised Nav Buttons & Spacing):', res.result.value);
 
-  // Check 3: Click Academic Weapon Button
   res = await send('Runtime.evaluate', {
     expression: `(() => {
       const btn = document.getElementById('pathway-btn-academic');

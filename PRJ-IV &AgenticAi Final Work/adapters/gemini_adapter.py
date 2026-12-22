@@ -10,9 +10,9 @@ from adapters.base_adapter import BaseModelAdapter, ModelResponse
 
 
 class GeminiAdapter(BaseModelAdapter):
-    def __init__(self, model_name: str = "gemini-2.5-flash", api_key: Optional[str] = None):
+    def __init__(self, model_name: str = "gemini-2.5-flash", api_key: Optional[str] = None) -> None:
         super().__init__(model_name=model_name)
-        self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
+        self.api_key: str = api_key or os.environ.get("GEMINI_API_KEY", "")
 
     def is_available(self) -> bool:
         return bool(self.api_key and not self.api_key.startswith("mock_"))
@@ -62,4 +62,3 @@ class GeminiAdapter(BaseModelAdapter):
             "supports_structured_outputs": True,
             "license": "Commercial Cloud API"
         }
-
