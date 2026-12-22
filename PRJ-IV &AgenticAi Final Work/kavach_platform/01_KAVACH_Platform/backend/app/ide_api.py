@@ -253,7 +253,13 @@ def scan_real_directory(dir_path: Path, max_depth: int = 6, current_depth: int =
                 })
         elif item.is_file():
             if item.suffix.lower() in ALLOWED_EXTS:
-                size_kb = round(os.path.getsize(item) / 1024, 1)
+                size_bytes_file = 0
+                try:
+                    with open(item, "rb") as file_handle:
+                        size_bytes_file = len(file_handle.read())
+                except Exception:
+                    size_bytes_file = 0
+                size_kb = round(size_bytes_file / 1024, 1)
                 badge = "PY" if item.suffix == ".py" else item.suffix[1:].upper()
                 entries.append({
                     "name": item.name,
