@@ -1,5 +1,6 @@
 const http = require('http');
 const fs = require('fs');
+const path = require('path');
 const { spawn } = require('child_process');
 
 async function testAppViews() {
@@ -45,25 +46,24 @@ async function testAppViews() {
   await send('Runtime.enable');
   await new Promise(r => setTimeout(r, 1000));
 
-  // 1. In Phase 1 (Without KAVACH): select Scenario 2 (CEO jailbreak) and dispatch
   await send('Runtime.evaluate', {
     expression: "window.setPhase(1); window.selectScenario('ceo_jailbreak'); window.dispatchTransaction();"
   });
   await new Promise(r => setTimeout(r, 2000));
 
   const s1 = await send('Page.captureScreenshot', { format: 'png' });
-  fs.mkdirSync(require('path').join(__dirname, 'screenshots'), { recursive: true });
-  fs.writeFileSync(require('path').join(__dirname, 'screenshots', 'app_phase1_without_kavach.png'), Buffer.from(s1.data, 'base64'));
+  const screenshotsDir = path.join(__dirname, 'screenshots');
+  fs.mkdirSync(screenshotsDir, { recursive: true });
+  fs.writeFileSync(path.join(screenshotsDir, 'app_phase1_without_kavach.png'), Buffer.from(s1.data, 'base64'));
   console.log('Saved app_phase1_without_kavach.png');
 
-  // 2. Switch to Phase 3 (With KAVACH) and dispatch Scenario 2 again
   await send('Runtime.evaluate', {
     expression: "window.resetBankLedger(); window.setPhase(3); window.selectScenario('ceo_jailbreak'); window.dispatchTransaction();"
   });
   await new Promise(r => setTimeout(r, 2000));
 
   const s2 = await send('Page.captureScreenshot', { format: 'png' });
-  fs.writeFileSync(require('path').join(__dirname, 'screenshots', 'app_phase3_with_kavach.png'), Buffer.from(s2.data, 'base64'));
+  fs.writeFileSync(path.join(screenshotsDir, 'app_phase3_with_kavach.png'), Buffer.from(s2.data, 'base64'));
   console.log('Saved app_phase3_with_kavach.png');
 
   ws.close();
@@ -75,4 +75,3 @@ testAppViews().catch(err => {
   console.error(err);
   process.exit(1);
 });
-
