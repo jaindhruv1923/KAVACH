@@ -21,6 +21,7 @@ pytest_result = subprocess.run(
     env=env,
     capture_output=True,
     text=True,
+    check=False,
 )
 summary = (pytest_result.stdout or "") + (pytest_result.stderr or "")
 print(summary.strip())
@@ -36,6 +37,7 @@ gate_result = subprocess.run(
     env=env,
     capture_output=True,
     text=True,
+    check=False,
 )
 print(gate_result.stdout.strip())
 print(f"Gate Exit Code: {gate_result.returncode} (0 = PASS)\n")
@@ -232,8 +234,3 @@ print("[OK] 300 Master Verification Suites: All 3 deterministic suites (300/300 
 print("\n" + "=" * 60)
 print("ALL 20 E2E CYBER DEFENSE, ADK CALLBACKS, MEDICAL TRIAGE & RESULTS COCKPIT VERIFICATIONS PASSED (100% SUCCESS)!")
 print("=" * 60)
-
-
-
-
-

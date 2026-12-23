@@ -64,9 +64,9 @@ class GraphOfThought:
     Allows branching, aggregation, and iterative refinement of thoughts.
     """
 
-    def __init__(self, task_goal: str, max_vertices: int = 25):
-        self.task_goal = task_goal
-        self.max_vertices = max_vertices
+    def __init__(self, task_goal: str, max_vertices: int = 25) -> None:
+        self.task_goal: str = task_goal
+        self.max_vertices: int = max_vertices
         self.vertices: Dict[str, ThoughtVertex] = {}
         self.root_ids: List[str] = []
         self.terminal_id: Optional[str] = None
