@@ -26,6 +26,18 @@ for p in [ROOT, BACKEND, BANKING, RESULTS]:
 
 
 def verify_cluster():
+    """
+    Executes a comprehensive production readiness audit for all microservices, RPC gates, banking engines, results cockpits, and Kubernetes manifests.
+
+    Args:
+        None
+
+    Returns:
+        int: Exit status code (0 if all checks pass, 1 if any gate fails).
+
+    Raises:
+        Exception: Catches runtime errors during client test requests or YAML parsing, recording them in audit results.
+    """
     print("=" * 85)
     print("      KAVACH MULTI-TIER DISTRIBUTED CLUSTER: PRODUCTION READINESS AUDIT")
     print("=" * 85)
@@ -141,4 +153,3 @@ def verify_cluster():
 
 if __name__ == "__main__":
     sys.exit(verify_cluster())
-
