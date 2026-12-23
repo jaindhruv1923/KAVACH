@@ -11,12 +11,20 @@ Comprehensive fix for the Academic Weapon button and dedicated view:
 import os
 import re
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-INDEX_PATH = os.path.join(ROOT, "01_KAVACH_Platform", "frontend", "index.html")
-STYLE_PATH = os.path.join(ROOT, "01_KAVACH_Platform", "frontend", "style.css")
+ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
+INDEX_PATH = os.path.realpath(os.path.join(ROOT, "01_KAVACH_Platform", "frontend", "index.html"))
+STYLE_PATH = os.path.realpath(os.path.join(ROOT, "01_KAVACH_Platform", "frontend", "style.css"))
+
+if os.path.commonpath([ROOT, INDEX_PATH]) != ROOT or os.path.commonpath([ROOT, STYLE_PATH]) != ROOT:
+    raise ValueError("Target file paths must be contained within the project root directory.")
 
 
 def fix_all():
+    if not os.path.isfile(INDEX_PATH):
+        raise FileNotFoundError(f"Target file not found: {INDEX_PATH}")
+    if not os.path.isfile(STYLE_PATH):
+        raise FileNotFoundError(f"Target file not found: {STYLE_PATH}")
+
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -183,4 +191,3 @@ def fix_all():
 
 if __name__ == "__main__":
     fix_all()
-
