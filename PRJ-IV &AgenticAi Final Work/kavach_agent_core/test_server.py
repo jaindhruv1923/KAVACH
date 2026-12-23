@@ -140,10 +140,10 @@ def test_server_differential_privacy_endpoints(client):
     # 1. Budget endpoint
     resp_budget = client.get("/api/dp/budget")
     assert resp_budget.status_code == 200
-    data_b = resp_budget.json()
-    assert data_b["status"] == "ACTIVE"
-    assert "mathematical_invariant" in data_b
-    assert data_b["total_budget"] >= 5.0
+    data_budget = resp_budget.json()
+    assert data_budget["status"] == "ACTIVE"
+    assert "mathematical_invariant" in data_budget
+    assert data_budget["total_budget"] >= 5.0
 
     # 2. DP Query endpoint
     resp_q = client.post("/api/dp/query", json={"query_type": "COUNT", "epsilon": 0.5})
@@ -181,10 +181,10 @@ def test_server_stackelberg_and_ingress_endpoints(client):
     # 3. Ingress Consume
     resp_consume = client.post("/api/ingress/consume", json={"client_id": "test_client", "cost": 1.0, "threat_level": 0.2})
     assert resp_consume.status_code == 200
-    data_c = resp_consume.json()
-    assert data_c["success"] is True
-    assert data_c["admitted"] is True
-    assert data_c["telemetry"]["client_id"] == "test_client"
+    data_consume = resp_consume.json()
+    assert data_consume["success"] is True
+    assert data_consume["admitted"] is True
+    assert data_consume["telemetry"]["client_id"] == "test_client"
 
     # 4. Simulate Comparison
     resp_sim = client.post("/api/game/simulate")
@@ -192,7 +192,3 @@ def test_server_stackelberg_and_ingress_endpoints(client):
     data_sim = resp_sim.json()
     assert data_sim["success"] is True
     assert "comparison" in data_sim
-
-
-
-
