@@ -761,21 +761,28 @@ ENGINE_CODE = r'''
 '''
 
 def inject_engine():
-    with open(JS_PATH, "r", encoding="utf-8") as f:
-        content = f.read()
+    try:
+        with open(JS_PATH, "r", encoding="utf-8") as f:
+            content = f.read()
+    except OSError as e:
+        print(f"[-] Failed to read {JS_PATH}: {e}")
+        return
 
-    # Insert right before the last closing })();
     last_iife_idx = content.rfind("})();")
     if last_iife_idx == -1:
         print("[-] Could not locate closing })(); in academic_weapon.js")
         return
 
     new_content = content[:last_iife_idx] + "\n" + ENGINE_CODE + "\n" + content[last_iife_idx:]
-    with open(JS_PATH, "w", encoding="utf-8") as f:
-        f.write(new_content)
+    try:
+        with open(JS_PATH, "w", encoding="utf-8") as f:
+            f.write(new_content)
+    except OSError as e:
+        print(f"[-] Failed to write {JS_PATH}: {e}")
+        return
+        
     print("[+] Successfully injected Academic Weapon 10-Feature Engine into academic_weapon.js")
 
 
 if __name__ == "__main__":
     inject_engine()
-

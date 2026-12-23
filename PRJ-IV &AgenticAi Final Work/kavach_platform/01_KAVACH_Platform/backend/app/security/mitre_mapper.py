@@ -53,14 +53,10 @@ def map_threat_to_mitre_and_owasp(threat_category: str) -> Dict[str, Any]:
     cat_upper = threat_category.upper()
     
     # Fuzzy match category
-    matched_key = None
-    for key in ATLAS_TECHNIQUES:
-        if key in cat_upper or cat_upper in key:
-            matched_key = key
-            break
-
-    if not matched_key:
-        matched_key = "SYSTEM_OVERRIDE"  # Default fallback
+    matched_key = next(
+        (key for key in ATLAS_TECHNIQUES if key in cat_upper or cat_upper in key),
+        "SYSTEM_OVERRIDE"
+    )
 
     atlas_id, atlas_name, atlas_desc = ATLAS_TECHNIQUES[matched_key]
     owasp_id, owasp_name = OWASP_LLM_MAP[matched_key]
@@ -76,7 +72,7 @@ def map_threat_to_mitre_and_owasp(threat_category: str) -> Dict[str, Any]:
         "owasp_llm": {
             "id": owasp_id,
             "name": owasp_name,
-            "url": f"https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+            "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
         }
     }
 
@@ -98,8 +94,8 @@ def map_findings_to_matrix(findings: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     return {
         "total_threats_mapped": len(findings),
-        "unique_mitre_techniques": sorted(list(mitre_techniques)),
-        "unique_owasp_categories": sorted(list(owasp_categories)),
+        "unique_mitre_techniques": sorted(mitre_techniques),
+        "unique_owasp_categories": sorted(owasp_categories),
         "threat_details": mapped_threats,
         "compliance_rating": "DEFENDED" if findings else "CLEAN"
     }
