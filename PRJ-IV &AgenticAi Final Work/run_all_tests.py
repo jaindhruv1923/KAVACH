@@ -108,7 +108,7 @@ def test_hub_integrations():
         with urllib.request.urlopen("http://127.0.0.1:8002/api/ledger/state", timeout=5) as resp:
             state = json.loads(resp.read().decode("utf-8"))
             accounts = state.get("accounts", [])
-            total_treasury = sum(a.get("balance", 0) for a in accounts if "RESERVE" in a.get("account_id", "") or "TREASURY" in a.get("account_type", ""))
+            total_treasury = sum(a.get("balance", 0) for a in accounts if any(keyword in a.get("account_id", "") or keyword in a.get("account_type", "") for keyword in ("RESERVE", "TREASURY")))
             print(f"[OK] Hub 3 (Port 8002): SQLite Core Bank Ledger Initialized -> Total Treasury Balances: INR {total_treasury:,.2f} across {len(accounts)} accounts")
 
         # Simulate Attack WITHOUT KAVACH
