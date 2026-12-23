@@ -9,6 +9,12 @@ from app.agent.state import WorkflowStage, list_runs
 from app.rag.ingest import ingest_repository
 from app.rag.embed_store import index_chunks
 
+TERMINAL_STAGES = {
+    WorkflowStage.COMPLETE,
+    WorkflowStage.BLOCKED,
+    WorkflowStage.NEEDS_REVIEW,
+}
+
 
 class TestE2EWorkflowWithRepository:
     """Test complete workflow with actual repository."""
@@ -48,11 +54,7 @@ class TestE2EWorkflowWithRepository:
         assert "valid_syntax" in run.validation_result
         
         # Should have reached a terminal state
-        assert run.stage in {
-            WorkflowStage.COMPLETE,
-            WorkflowStage.BLOCKED,
-            WorkflowStage.NEEDS_REVIEW,
-        }
+        assert run.stage in TERMINAL_STAGES
 
     def test_e2e_database_request(self, sample_repository_path):
         """Test workflow for database-related change."""
@@ -168,14 +170,9 @@ class TestE2EWorkflowWithRepository:
         all_runs = list_runs()
         
         # Should find our run
-        found = False
-        for run in all_runs:
-            if run.id == workflow_id:
-                found = True
-                assert run.request_text == "Test persistence workflow"
-                break
-        
-        assert found, "Workflow should be in persistence store"
+        matched_run = next((r for r in all_runs if r.id == workflow_id), None)
+        assert matched_run is not None, "Workflow should be in persistence store"
+        assert matched_run.request_text == "Test persistence workflow"
 
 
 class TestE2ESecurityIntegration:
@@ -258,7 +255,7 @@ class TestE2EGenerationAndValidation:
         run = run_workflow("Generate a function to validate user input")
         
         # Should have validation result
-        assert "validation_result" in run.__dict__ or hasattr(run, "validation_result")
+        assert hasattr(run, "validation_result")
         val_result = run.validation_result
         
         # Should contain validity check
@@ -273,7 +270,7 @@ class TestE2EGenerationAndValidation:
         
         # If code was generated, it should be validated
         if run.generation_result.get("generated_output"):
-            assert "validation_result" in run.__dict__
+            assert hasattr(run, "validation_result")
 
 
 class TestE2EPipelineStages:
@@ -290,12 +287,7 @@ class TestE2EPipelineStages:
         assert len(run.history) > 0, "Should have stage history"
         
         # Should reach a final stage
-        final_stages = {
-            WorkflowStage.COMPLETE,
-            WorkflowStage.BLOCKED,
-            WorkflowStage.NEEDS_REVIEW,
-        }
-        assert run.stage in final_stages, f"Should reach final stage, got {run.stage}"
+        assert run.stage in TERMINAL_STAGES, f"Should reach final stage, got {run.stage}"
 
     def test_e2e_history_completeness(self, sample_repository_path):
         """Test that history captures all stage transitions."""
@@ -362,7 +354,7 @@ class TestE2ECompleteScenarios:
         run = run_workflow("Implement OAuth 2.0 authentication in the login system")
         
         # Verify complete flow
-        assert "plan" in run.__dict__  # Planning done
+        assert hasattr(run, "plan")  # Planning done
         assert isinstance(run.retrieved_context, list)  # RAG done
         assert isinstance(run.security_findings, list)  # Security checks done
         assert isinstance(run.impact_report, list)  # Impact analysis done
@@ -370,12 +362,7 @@ class TestE2ECompleteScenarios:
         assert "valid_syntax" in run.validation_result  # Validation done
         
         # Should complete
-        terminal_states = {
-            WorkflowStage.COMPLETE,
-            WorkflowStage.BLOCKED,
-            WorkflowStage.NEEDS_REVIEW,
-        }
-        assert run.stage in terminal_states
+        assert run.stage in TERMINAL_STAGES
 
     def test_e2e_security_enhancement_request(self, sample_repository_path):
         """Test complete flow: enhance security."""
@@ -401,13 +388,5 @@ class TestE2ECompleteScenarios:
         # Should extract tasks
         assert len(run.plan) > 0
         
-        # Should retrieve relevant code
-        auth_context = [c for c in run.retrieved_context if "auth" in c.get("file_path", "").lower()]
-        # May or may not find auth files depending on repo structure
-        
         # Should complete
-        assert run.stage in {
-            WorkflowStage.COMPLETE,
-            WorkflowStage.BLOCKED,
-            WorkflowStage.NEEDS_REVIEW,
-        }
+        assert run.stage in TERMINAL_STAGES

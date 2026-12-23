@@ -277,7 +277,7 @@ def generate_42_runs():
             runs.append(run_dict)
             run_counter += 1
 
-    # Save to disk
+    # Save to disk with explicit encoding
     with open(runs_file, "w", encoding="utf-8") as f:
         json.dump(runs, f, indent=2)
 

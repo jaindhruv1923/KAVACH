@@ -2,7 +2,7 @@
 
 # 1. Update 01_KAVACH_Platform/README.md
 with open("01_KAVACH_Platform/README.md", "r", encoding="utf-8") as f:
-    r1 = f.read()
+    r1: str = f.read()
 
 r1 = r1.replace(
     "[← Back to Master Repository README](../../README.md) &nbsp;|&nbsp; [Official Assets Overview (`../`)](../README.md) &nbsp;|&nbsp; [Archived Legacy Files (`../../unimportant`)](../../unimportant/README.md)",
@@ -17,7 +17,7 @@ with open("01_KAVACH_Platform/README.md", "w", encoding="utf-8") as f:
 
 # 2. Update 01_KAVACH_Platform/FINAL_REPORT.md
 with open("01_KAVACH_Platform/FINAL_REPORT.md", "r", encoding="utf-8") as f:
-    fr = f.read()
+    fr: str = f.read()
 
 fr = fr.replace(
     "The pytest suite now contains **278 tests**, all passing with a **100% pass rate**.",
@@ -39,7 +39,7 @@ with open("01_KAVACH_Platform/FINAL_REPORT.md", "w", encoding="utf-8") as f:
 
 # 3. Update 01_KAVACH_Platform/PROJECT_MAP.md
 with open("01_KAVACH_Platform/PROJECT_MAP.md", "r", encoding="utf-8") as f:
-    pm = f.read()
+    pm: str = f.read()
 
 pm = pm.replace(
     "## API layer\n\n- `backend/app/main.py`: FastAPI app, routes, CORS, static dashboard serving, safe configuration status.",
@@ -51,7 +51,7 @@ pm = pm.replace(
 )
 
 # Clarify ADK & Crew in PROJECT_MAP
-adk_clarification = """### Agent Framework Implementations (ADK-Pattern & CrewAI-Pattern)
+adk_clarification: str = """### Agent Framework Implementations (ADK-Pattern & CrewAI-Pattern)
 
 - `backend/app/adk/`: Custom ADK-pattern architectural implementation modeling Google ADK specifications (8-hook callbacks across before/after agent, model, and tool lifecycle phases, LlmAgent, coordinator, and medical triage) with zero external pip dependencies.
 - `backend/app/crew/`: Custom CrewAI-pattern architectural flow runner (sequential and hierarchical multi-agent execution) with zero external pip dependencies.
@@ -64,15 +64,15 @@ with open("01_KAVACH_Platform/PROJECT_MAP.md", "w", encoding="utf-8") as f:
 
 # 4. Update DEPLOYMENT_GUIDE.md clone url
 with open("01_KAVACH_Platform/DEPLOYMENT_GUIDE.md", "r", encoding="utf-8") as f:
-    dg = f.read()
+    dg: str = f.read()
 dg = dg.replace("https://github.com/<your-username>/kavach.git", "https://github.com/jaindhruv1923/KAVACH.git")
 with open("01_KAVACH_Platform/DEPLOYMENT_GUIDE.md", "w", encoding="utf-8") as f:
     f.write(dg)
 
 # 5. Update 03_Documentation/02_Official_Reports_and_Synopses/KAVACH_AGENTIC_AI_MASTER_BLUEPRINT.md
-blueprint_path = "03_Documentation/02_Official_Reports_and_Synopses/KAVACH_AGENTIC_AI_MASTER_BLUEPRINT.md"
+blueprint_path: str = "03_Documentation/02_Official_Reports_and_Synopses/KAVACH_AGENTIC_AI_MASTER_BLUEPRINT.md"
 with open(blueprint_path, "r", encoding="utf-8") as f:
-    bp = f.read()
+    bp: str = f.read()
 bp = bp.replace(
     "### 6.1 Rubric Evaluation against CSE3101 Criteria (Score: 9.6 / 10)",
     "### 6.1 Rubric Self-Assessment and Traceability Matrix against CSE3101 Criteria (Verified Empirical Baseline)"
