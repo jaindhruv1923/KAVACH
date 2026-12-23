@@ -11,9 +11,9 @@ from adapters.base_adapter import BaseModelAdapter, ModelResponse
 
 
 class OllamaAdapter(BaseModelAdapter):
-    def __init__(self, model_name: str = "deepseek-r1:1.5b", base_url: str = "http://localhost:11434"):
+    def __init__(self, model_name: str = "deepseek-r1:1.5b", base_url: str = "http://localhost:11434") -> None:
         super().__init__(model_name=model_name)
-        self.base_url = base_url
+        self.base_url: str = base_url
 
     def is_available(self) -> bool:
         try:
@@ -26,7 +26,6 @@ class OllamaAdapter(BaseModelAdapter):
     def generate(self, prompt: str, system_prompt: Optional[str] = None, **kwargs: Any) -> ModelResponse:
         t0 = time.perf_counter()
         if not self.is_available():
-            # Graceful local fallback simulation when Ollama daemon is offline
             return ModelResponse(
                 provider="Ollama (Local Open-Source)",
                 model_name=self.model_name,
@@ -78,4 +77,3 @@ class OllamaAdapter(BaseModelAdapter):
             "supports_structured_outputs": True,
             "license": "Open Source (Apache 2.0 / MIT / Llama)"
         }
-
