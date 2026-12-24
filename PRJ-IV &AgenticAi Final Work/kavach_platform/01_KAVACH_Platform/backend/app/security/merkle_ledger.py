@@ -86,7 +86,6 @@ class MerkleAuditLedger:
         index = len(self.entries)
         timestamp = time.time()
         
-        # Canonical string serialization for deterministic cryptographic hashing
         payload_str = json.dumps(details, sort_keys=True)
         leaf_preimage = f"{index}|{timestamp:.6f}|{event_type}|{actor}|{verdict}|{payload_str}"
         leaf_hash = self.hash_fn(leaf_preimage)
@@ -123,11 +122,11 @@ class MerkleAuditLedger:
 
         while len(current_level) > 1:
             next_level = []
+            append_next = next_level.append
             for i in range(0, len(current_level), 2):
                 left = current_level[i]
                 right = current_level[i + 1] if i + 1 < len(current_level) else left
-                parent = self.hash_fn(left + right)
-                next_level.append(parent)
+                append_next(self.hash_fn(left + right))
             current_level = next_level
             self.tree_levels.append(current_level)
 
@@ -148,19 +147,19 @@ class MerkleAuditLedger:
 
         proof = []
         curr_idx = index
+        append_proof = proof.append
 
         for level in self.tree_levels[:-1]:
             is_right_child = (curr_idx % 2 == 1)
             sibling_idx = curr_idx - 1 if is_right_child else curr_idx + 1
 
             if sibling_idx < len(level):
-                proof.append({
+                append_proof({
                     "sibling_hash": level[sibling_idx],
                     "position": "left" if is_right_child else "right"
                 })
             else:
-                # Node was duplicated
-                proof.append({
+                append_proof({
                     "sibling_hash": level[curr_idx],
                     "position": "right"
                 })
@@ -181,7 +180,6 @@ class MerkleAuditLedger:
         """
         hash_fn = CRYPTO_SUITES.get(crypto_suite, sha3_512_hash)
         
-        # If lengths indicate legacy SHA-256 vs 512, auto-select
         if len(expected_root) == 64 and len(leaf_hash) == 64:
             hash_fn = sha256_hash
         elif len(expected_root) == 128:
@@ -195,7 +193,6 @@ class MerkleAuditLedger:
             else:
                 curr_hash = hash_fn(curr_hash + sibling)
         
-        # Fallback check against hybrid if needed
         if curr_hash != expected_root:
             curr_hash_hyb = leaf_hash
             for step in proof:
@@ -238,14 +235,14 @@ class MerkleAuditLedger:
                     "error": f"Cryptographic integrity violation at index {idx}: Preimage does not match stored leaf hash."
                 }
 
-        # Verify tree root recalculation
         current_level = [e["leaf_hash"] for e in self.entries]
         while len(current_level) > 1:
             next_level = []
+            append_next = next_level.append
             for i in range(0, len(current_level), 2):
                 left = current_level[i]
                 right = current_level[i + 1] if i + 1 < len(current_level) else left
-                next_level.append(self.hash_fn(left + right))
+                append_next(self.hash_fn(left + right))
             current_level = next_level
 
         recalculated_root = current_level[0]
@@ -274,5 +271,4 @@ class MerkleAuditLedger:
         }
 
 
-# Global singleton instance for runtime audit logging
 global_merkle_ledger = MerkleAuditLedger()
