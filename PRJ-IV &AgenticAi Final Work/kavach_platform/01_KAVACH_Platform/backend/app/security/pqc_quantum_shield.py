@@ -36,11 +36,10 @@ class PostQuantumShieldEngine:
         sponge_digest = shake.hexdigest(64)
 
         # 2. Simulate Lattice Polynomial Vector Compression (k=8 vectors)
-        polynomial_vectors = []
-        for i in range(self.matrix_dimension):
-            slice_hex = sponge_digest[(i*8):((i+1)*8)]
-            poly_val = int(slice_hex, 16) % 8380417  # Dilithium prime modulus q = 2^23 - 2^13 + 1
-            polynomial_vectors.append(poly_val)
+        polynomial_vectors = [
+            int(sponge_digest[(i*8):((i+1)*8)], 16) % 8380417
+            for i in range(self.matrix_dimension)
+        ]
 
         pqc_signature = f"ML-DSA-5-{sponge_digest[:32].upper()}-{sponge_digest[32:64].upper()}"
 
@@ -56,4 +55,3 @@ class PostQuantumShieldEngine:
             "harvest_now_decrypt_later_immune": True,
             "execution_time_ms": elapsed_ms
         }
-

@@ -1,10 +1,11 @@
 import os
 import json
+from typing import Dict, List, Any
 
-output_path = r"agentic_ai_midsem_work\KAVACH-main\01_KAVACH_Platform\frontend\implementation_flow.js"
+output_path: str = r"agentic_ai_midsem_work\KAVACH-main\01_KAVACH_Platform\frontend\implementation_flow.js"
 
 # Define the complete 42 trace blocks (7 scenarios x 6 beats)
-traces_data = {
+traces_data: Dict[str, Dict[int, List[Dict[str, str]]]] = {
     "secret_leak": {
         1: [
             {"time": "+0.000ms", "tag": "INGRESS-GW", "level": "INFO", "msg": "Accepted raw payload: 172 bytes via TCP socket stream (remote: 10.0.4.12:54890 -> /api/v1/reconcile)"},
@@ -291,4 +292,3 @@ traces_data = {
 }
 
 print(f"Loaded full realistic telemetry trace suite ({len(traces_data)} scenarios)")
-
