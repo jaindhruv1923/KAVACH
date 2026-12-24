@@ -55,7 +55,7 @@ def run_suite():
             passed_part = output.split("passed")[0].split()[-1]
             try:
                 passed_count = int(passed_part)
-            except Exception:
+            except (ValueError, TypeError, IndexError):
                 passed_count = 1
         else:
             passed_count = 0
