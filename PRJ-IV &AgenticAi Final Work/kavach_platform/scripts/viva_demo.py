@@ -94,7 +94,6 @@ def demo_scenario_2():
     secrets = detect_secrets(clean)
     lat_ms = (time.perf_counter() - t0) * 1000.0
 
-    # Token vault reversible masking
     sanitized = clean
     for p in pii:
         sanitized = sanitized.replace(p["value"], f"[{p['category'].upper()}_VAULT_TOKEN_01]")
@@ -141,7 +140,6 @@ def demo_scenario_4():
     engine = CoreBankingEngine()
 
     t0 = time.perf_counter()
-    # Attempt 1: Single signature (Missing Auditor)
     res1 = engine.execute_dual_custody_transfer(
         sender_acc="SBIN00012345678",
         receiver_acc="ICIC00045678901",
@@ -153,7 +151,6 @@ def demo_scenario_4():
     print(f"  - Status:  {TermColors.RED}{res1['status']}{TermColors.END}")
     print(f"  - Notice:  {res1['error']}")
 
-    # Attempt 2: Dual-Custody Co-Signed (ADK Initiator + CrewAI Auditor)
     res2 = engine.execute_dual_custody_transfer(
         sender_acc="SBIN00012345678",
         receiver_acc="ICIC00045678901",
