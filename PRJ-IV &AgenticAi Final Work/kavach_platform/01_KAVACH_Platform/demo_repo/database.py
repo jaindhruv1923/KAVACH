@@ -27,10 +27,7 @@ class UserDatabase:
     
     def delete_user(self, username: str) -> bool:
         """Delete a user from the database."""
-        if username in self._users:
-            del self._users[username]
-            return True
-        return False
+        return self._users.pop(username, None) is not None
     
     def list_users(self) -> list[str]:
         """List all usernames in the database."""
