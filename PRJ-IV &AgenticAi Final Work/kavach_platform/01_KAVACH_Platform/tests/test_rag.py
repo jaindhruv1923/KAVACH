@@ -4,8 +4,6 @@ Tests for repository walking, chunking, embedding, and vector search.
 """
 
 import pytest
-import os
-import tempfile
 from app.rag.ingest import (
     ingest_repository,
     chunk_text,
