@@ -22,14 +22,15 @@ class APIEndpoints:
         Response: {"session_token": "...", "username": "..."} or None
         """
         user = authenticate_user(username, password, self.db._users)
-        if user:
-            token = create_session_token(user)
-            return {
-                "session_token": token,
-                "username": user.username,
-                "email": user.email,
-            }
-        return None
+        if not user:
+            return None
+            
+        token = create_session_token(user)
+        return {
+            "session_token": token,
+            "username": user.username,
+            "email": user.email,
+        }
     
     def register(self, username: str, email: str, password: str) -> Optional[dict]:
         """
@@ -53,10 +54,11 @@ class APIEndpoints:
     def get_user_profile(self, username: str) -> Optional[dict]:
         """Get user profile information."""
         user = self.db.get_user(username)
-        if user:
-            return {
-                "username": user.username,
-                "email": user.email,
-                "is_active": user.is_active,
-            }
-        return None
+        if not user:
+            return None
+            
+        return {
+            "username": user.username,
+            "email": user.email,
+            "is_active": user.is_active,
+        }
