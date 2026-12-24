@@ -1654,7 +1654,10 @@ async function loadKillswitchStatus() {
   let active = false;
   if (isBackendLive) {
     try {
-      const res = await fetch(`${API_BASE}/api/killswitch/status`);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${API_BASE}/api/killswitch/status`, { signal: controller.signal });
+      clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
         active = data.global_killswitch_active;
@@ -3429,4 +3432,3 @@ function setupDualCustodyTerminal() {
   btnDual.addEventListener('click', () => executeDualCustody(true));
   btnRogue.addEventListener('click', () => executeDualCustody(false));
 }
-
