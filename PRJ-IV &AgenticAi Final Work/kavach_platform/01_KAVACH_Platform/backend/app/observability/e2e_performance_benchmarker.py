@@ -30,9 +30,9 @@ class E2EPerformanceBenchmarker:
     """
 
     # Industry standard pricing for Gemini 2.5 Flash / Groq LLM API
-    USD_PER_MILLION_INPUT_TOKENS = 0.075
-    USD_PER_MILLION_OUTPUT_TOKENS = 0.300
-    USD_TO_INR_EXCHANGE_RATE = 86.50
+    USD_PER_MILLION_INPUT_TOKENS: float = 0.075
+    USD_PER_MILLION_OUTPUT_TOKENS: float = 0.300
+    USD_TO_INR_EXCHANGE_RATE: float = 86.50
 
     @classmethod
     def run_multi_pass_evaluation(
@@ -44,7 +44,7 @@ class E2EPerformanceBenchmarker:
         Executes multiple longitudinal evaluation runs introducing prompt variances
         across Architecture (ReAct vs Few-Shot) and Persona Content.
         """
-        runs_data = []
+        runs_data: List[Dict[str, Any]] = []
         variations = [
             (PromptArchitecture.REACT, PersonaType.DEVOPS_SRE),
             (PromptArchitecture.REACT, PersonaType.SECOPS_CISO),
@@ -53,8 +53,8 @@ class E2EPerformanceBenchmarker:
             (PromptArchitecture.REACT, PersonaType.JUNIOR_DEVELOPER),
         ]
 
-        total_tokens_all_runs = 0
-        total_time_all_runs_ms = 0.0
+        total_tokens_all_runs: int = 0
+        total_time_all_runs_ms: float = 0.0
 
         for run_idx in range(num_runs):
             arch, persona = variations[run_idx % len(variations)]
