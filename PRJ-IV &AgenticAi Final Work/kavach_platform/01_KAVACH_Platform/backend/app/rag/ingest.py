@@ -9,6 +9,7 @@ shows plain line-based chunking isn't good enough.
 
 import os
 from dataclasses import dataclass
+from typing import Iterator
 
 # File extensions we'll actually try to read as text/code.
 INCLUDED_EXTENSIONS = {
@@ -35,7 +36,7 @@ class Chunk:
     text: str
 
 
-def iter_repository_files(repo_root: str):
+def iter_repository_files(repo_root: str) -> Iterator[str]:
     """Yield absolute paths of every text-like file under repo_root."""
     for dirpath, dirnames, filenames in os.walk(repo_root):
         # prune excluded directories in-place so os.walk skips them
@@ -48,7 +49,7 @@ def iter_repository_files(repo_root: str):
 
 def chunk_text(text: str, file_path: str) -> list[Chunk]:
     """Split a single file's text into overlapping chunks."""
-    chunks = []
+    chunks: list[Chunk] = []
     start = 0
     index = 0
     while start < len(text):
