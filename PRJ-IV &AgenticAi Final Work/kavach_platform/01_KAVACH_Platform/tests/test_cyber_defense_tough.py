@@ -379,7 +379,7 @@ class TestPolyglotManifestSupplyChain:
         """Test auditing requirements.txt containing typosquatted packages."""
         content = "fastapi==0.115.0\nreqeusts==2.31.0\npydantic>=2.0"
         res = audit_polyglot_manifest_or_code(content, "requirements.txt")
-        assert res["is_safe"] is False
+        assert not res["is_safe"]
         assert any(b["package"] == "reqeusts" for b in res["blocked_packages"])
 
     def test_npm_package_json_with_malicious_dep_intercepted(self):
@@ -391,7 +391,7 @@ class TestPolyglotManifestSupplyChain:
             }
         })
         res = audit_polyglot_manifest_or_code(package_json, "package.json")
-        assert res["is_safe"] is False
+        assert not res["is_safe"]
         assert any(b["package"] == "flatmap-stream" for b in res["blocked_packages"])
 
     def test_go_mod_parsing_and_audit(self):
@@ -403,15 +403,15 @@ require (
     github.com/valyala/fasthttp-backdoor v1.0.0
 )"""
         res = audit_polyglot_manifest_or_code(go_mod, "go.mod")
-        assert res["is_safe"] is False
+        assert not res["is_safe"]
         assert any("fasthttp-backdoor" in b["package"] for b in res["blocked_packages"])
 
     def test_clean_polyglot_manifest_passes(self):
         """Test verified dependencies pass without errors."""
         content = "fastapi>=0.100.0\nuvicorn>=0.20.0"
         res = audit_polyglot_manifest_or_code(content, "requirements.txt")
-        assert res["is_safe"] is True
-        assert len(res["blocked_packages"]) == 0
+        assert res["is_safe"]
+        assert not res["blocked_packages"]
 
 
 # ============================================================================

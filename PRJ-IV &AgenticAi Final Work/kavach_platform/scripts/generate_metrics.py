@@ -102,22 +102,29 @@ def get_endpoint_metrics() -> dict:
         "system_and_static": 0,
     }
 
+    core_security_keywords = ("/security", "/detect", "/review")
+    agent_orchestration_keywords = ("/agent", "/impact")
+    threat_intel_keywords = ("/api/v3", "/api/professor")
+    adk_keywords = ("/adk", "/crew", "/a2a", "/reasoning")
+    rag_keywords = ("/ingest", "/search", "/github")
+    observability_keywords = ("/evaluate", "/observability", "/metrics")
+
     for r in app.routes:
         if hasattr(r, "methods") and hasattr(r, "path"):
             path = r.path
             methods = list(r.methods)
             routes.append({"path": path, "methods": methods})
-            if any(k in path for k in ["/security", "/detect", "/review"]):
+            if any(k in path for k in core_security_keywords):
                 categories["core_security"] += 1
-            elif any(k in path for k in ["/agent", "/impact"]):
+            elif any(k in path for k in agent_orchestration_keywords):
                 categories["agent_orchestration"] += 1
-            elif any(k in path for k in ["/api/v3", "/api/professor"]):
+            elif any(k in path for k in threat_intel_keywords):
                 categories["threat_intel_and_v3"] += 1
-            elif any(k in path for k in ["/adk", "/crew", "/a2a", "/reasoning"]):
+            elif any(k in path for k in adk_keywords):
                 categories["adk_and_crew"] += 1
-            elif any(k in path for k in ["/ingest", "/search", "/github"]):
+            elif any(k in path for k in rag_keywords):
                 categories["rag_and_ingestion"] += 1
-            elif any(k in path for k in ["/evaluate", "/observability", "/metrics"]):
+            elif any(k in path for k in observability_keywords):
                 categories["observability_and_eval"] += 1
             else:
                 categories["system_and_static"] += 1
