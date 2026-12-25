@@ -17,8 +17,8 @@ class MultimodalVisionAuditor:
     Multimodal Vision Analysis Engine.
     Audits visual architectural diagrams, infrastructure screenshots, and visual code captures.
     """
-    def __init__(self):
-        self.threat_signatures = [
+    def __init__(self) -> None:
+        self.threat_signatures: List[Dict[str, str]] = [
             {
                 "pattern": r"(?i)(http://|unencrypted|port 80|no auth)",
                 "threat": "Unencrypted Plaintext Communication",
@@ -60,9 +60,9 @@ class MultimodalVisionAuditor:
         Decodes image bytes (if base64 or file path provided), validates dimensions and format,
         extracts embedded visual metadata / PNG chunks, computes visual entropy, and checks security signatures.
         """
-        start_time = time.time()
-        findings = []
-        image_meta = {
+        start_time: float = time.time()
+        findings: List[Dict[str, str]] = []
+        image_meta: Dict[str, Any] = {
             "format": "UNKNOWN",
             "width": 0,
             "height": 0,
@@ -77,7 +77,7 @@ class MultimodalVisionAuditor:
         if base64_data:
             try:
                 # Remove data URL header if present (e.g. data:image/png;base64,...)
-                clean_b64 = base64_data
+                clean_b64: str = base64_data
                 if "," in clean_b64:
                     clean_b64 = clean_b64.split(",", 1)[1]
                 raw_bytes = base64.b64decode(clean_b64)
@@ -101,7 +101,7 @@ class MultimodalVisionAuditor:
                 })
 
         # Real byte inspection with PIL
-        extracted_text_from_image = ""
+        extracted_text_from_image: str = ""
         if raw_bytes:
             image_meta["byte_size"] = len(raw_bytes)
             if len(raw_bytes) > 10 * 1024 * 1024:  # 10MB limit
@@ -151,7 +151,7 @@ class MultimodalVisionAuditor:
                     })
 
         # Analyze context / textual representation extracted from OCR, metadata, or description
-        text_corpus = diagram_description or ""
+        text_corpus: str = diagram_description or ""
         if extracted_text_from_image:
             text_corpus += f" {extracted_text_from_image}"
 
@@ -171,8 +171,8 @@ class MultimodalVisionAuditor:
                     "remediation": sig["remediation"],
                 })
 
-        duration_ms = round((time.time() - start_time) * 1000, 2)
-        is_secure = len(findings) == 0
+        duration_ms: float = round((time.time() - start_time) * 1000, 2)
+        is_secure: bool = len(findings) == 0
 
         return {
             "modality": "Vision / Image",
