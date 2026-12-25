@@ -306,17 +306,17 @@ def test_privacy_routing_toggle():
 # ============================================================
 
 def test_api_adk_endpoints():
-    r1 = client.get("/adk/agents")
-    assert r1.status_code == 200
-    assert r1.json()["framework"] == "Google Agent Development Kit (ADK)"
+    response_agents = client.get("/adk/agents")
+    assert response_agents.status_code == 200
+    assert response_agents.json()["framework"] == "Google Agent Development Kit (ADK)"
 
-    r2 = client.post("/adk/run", json={"task": "Audit repository and generate patch"})
-    assert r2.status_code == 200
-    assert r2.json()["coordinator"] == "MasterCoordinatorADK"
+    response_run = client.post("/adk/run", json={"task": "Audit repository and generate patch"})
+    assert response_run.status_code == 200
+    assert response_run.json()["coordinator"] == "MasterCoordinatorADK"
 
-    r3 = client.post("/adk/workflow/graph", json={"task": "Implement secure auth"})
-    assert r3.status_code == 200
-    assert r3.json()["workflow_name"] == "Kavach_ADK_Pipeline"
+    response_workflow = client.post("/adk/workflow/graph", json={"task": "Implement secure auth"})
+    assert response_workflow.status_code == 200
+    assert response_workflow.json()["workflow_name"] == "Kavach_ADK_Pipeline"
 
 
 def test_api_a2a_endpoints():
@@ -610,5 +610,3 @@ def test_api_new_ideated_endpoints():
         assert "action" in step_data
         assert "code_snippet" in step_data
     assert r_step.json()["is_resolved"] is True
-
-
