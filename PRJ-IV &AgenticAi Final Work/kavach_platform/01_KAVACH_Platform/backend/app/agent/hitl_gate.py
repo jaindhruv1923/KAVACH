@@ -71,10 +71,10 @@ class HITLGovernanceGate:
     Central Human-in-the-Loop Governance Gate for managing approval lifecycles.
     """
 
-    def __init__(self, critical_threshold: float = 0.65):
-        self.critical_threshold = critical_threshold
+    def __init__(self, critical_threshold: float = 0.65) -> None:
+        self.critical_threshold: float = critical_threshold
         self.requests: Dict[str, HITLRequest] = {}
-        self.request_counter = 0
+        self.request_counter: int = 0
 
     def evaluate_gate_requirement(
         self,
