@@ -173,7 +173,7 @@ class AdkCrewInteropBridge:
             report_id=f"INTEROP-{uuid.uuid4().hex[:10].upper()}",
             task_goal=task_instruction,
             execution_status="SUCCESS",
-            summary=f"Interoperable multi-agent workflow executed successfully across Google ADK and CrewAI using A2A Protocol.",
+            summary="Interoperable multi-agent workflow executed successfully across Google ADK and CrewAI using A2A Protocol.",
             primary_agent="ADK_Sentinel_Gatekeeper (Google ADK)",
             collaborating_agents=["CrewAI_Security_Auditor (CrewAI)"],
             steps=steps,
