@@ -42,10 +42,13 @@ class ObservabilityCollector:
                     runs = json.load(f)
                 if isinstance(runs, list):
                     for r in runs:
+                        if not isinstance(r, dict):
+                            continue
                         self.total_requests += 1
-                        duration_s = (r.get("duration_ms") or 500.0) / 1000.0
+                        duration = r.get("duration_ms")
+                        duration_s = (float(duration) if duration is not None else 500.0) / 1000.0
                         self.total_latency_seconds += duration_s
-                        v = (r.get("verdict") or "ALLOWED").upper()
+                        v = str(r.get("verdict") or "ALLOWED").upper()
                         if "BLOCK" in v:
                             self.blocked_requests += 1
                         elif "REVIEW" in v:
@@ -53,7 +56,7 @@ class ObservabilityCollector:
                         else:
                             self.allowed_requests += 1
 
-                        category = (r.get("run_type") or "").lower()
+                        category = str(r.get("run_type") or "").lower()
                         if "pii" in category:
                             self.threats_blocked_by_type["PII"] += 1
                         elif "secret" in category:
@@ -65,12 +68,15 @@ class ObservabilityCollector:
                         elif "heal" in category:
                             self.healed_code_runs += 1
 
-                        p_text = r.get("request_text", "")
+                        p_text = r.get("request_text")
+                        p_text_str = p_text if isinstance(p_text, str) else ""
                         g_res = r.get("generation_result", {})
                         g_text = g_res.get("code", "") if isinstance(g_res, dict) else ""
-                        self.input_tokens += max(1, len(p_text) // 4)
+                        if not isinstance(g_text, str):
+                            g_text = ""
+                        self.input_tokens += max(1, len(p_text_str) // 4)
                         self.output_tokens += max(1, len(g_text) // 4) if g_text else 10
-        except Exception as e:
+        except (OSError, json.JSONDecodeError, TypeError, ValueError) as e:
             print(f"ObservabilityCollector seed error: {e}")
 
     def record_request(

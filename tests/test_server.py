@@ -51,6 +51,41 @@ class TestServerEndpoints(unittest.TestCase):
         self.assertIn("tools", data)
         self.assertGreater(len(data["tools"]), 0)
 
+    def test_get_single_account_not_found(self):
+        response = self.client.get("/api/accounts/NONEXISTENT999")
+        self.assertEqual(response.status_code, 404)
 
-if __name__ == "__main":
+    def test_transfer_funds_invalid_amount(self):
+        response = self.client.post(
+            "/api/transfer",
+            json={
+                "sender_acc": "SBIN00012345678",
+                "receiver_acc": "ICIC00045678901",
+                "amount": -100.0,
+                "memo": "Invalid transfer"
+            }
+        )
+        self.assertEqual(response.status_code, 422)
+
+    def test_mcp_invoke_tool_invalid_transfer_negative_amount(self):
+        response = self.client.post(
+            "/api/mcp/invoke-tool",
+            json={
+                "tool_name": "bank_transfer",
+                "arguments": {
+                    "sender_acc": "SBIN00012345678",
+                    "receiver_acc": "ICIC00045678901",
+                    "amount": -500.0,
+                    "memo": "Negative amount test"
+                },
+                "agent_role": "AUTONOMOUS_PAYMENT_AGENT"
+            }
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data.get("jsonrpc"), "2.0")
+        self.assertIn("error", data)
+
+
+if __name__ == "__main__":
     unittest.main()
