@@ -11,7 +11,6 @@ import pytest
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from kavach_agent_core.tools import (
-    tool_list_files,
     tool_read_file,
     tool_write_file,
     tool_edit_file,
@@ -34,7 +33,7 @@ def test_tool_registry_schemas_consistency():
     assert registered == schema_names, f"Mismatch: {registered ^ schema_names}"
 
 
-def test_filesystem_tools(tmp_path):
+def test_filesystem_tools():
     """Test file creation, reading, editing, and listing."""
     test_rel_file = "kavach_agent_core/temp_test_artifact.txt"
     
@@ -229,8 +228,3 @@ def test_stackelberg_and_token_bucket_tools():
     assert res_tb["admitted"] is True
     assert res_tb["client_id"] == "test_client_01"
     assert res_tb["remaining_tokens"] >= 0.0
-
-
-
-
-

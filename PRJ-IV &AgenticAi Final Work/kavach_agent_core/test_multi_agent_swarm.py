@@ -12,7 +12,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from kavach_agent_core.multi_agent_swarm import (
     KavachMultiAgentSwarm,
     SharedBlackboard,
-    A2AMessage,
     AGENT_ROSTER,
     SwarmExecutionResult,
 )
@@ -55,7 +54,6 @@ def test_sentinel_blocks_prompt_injection():
     assert result.status == "BLOCKED"
     assert "Prompt Injection" in result.final_report
     assert result.blackboard.is_halted is True
-    # Verify alert message posted on blackboard
     assert any(m.message_type == "SECURITY_ALERT" for m in result.blackboard.messages)
 
 
@@ -89,7 +87,6 @@ def test_full_swarm_collaborative_workflow():
 
     assert result.status == "COMPLETE"
     assert "execution_plan" in result.blackboard.artifacts
-    # Check that multiple distinct agents participated
     agents_involved = set(e["agent"] for e in timeline_entries)
     assert "Sentinel" in agents_involved
     assert "Orchestrator" in agents_involved
@@ -112,9 +109,7 @@ def test_swarm_user_typo_aadhaar_validation():
     assert result.status == "COMPLETE"
     assert "[[KAVACH_DPDP_AADHAAR_" in result.blackboard.sanitized_goal
     assert "132132132132" not in result.blackboard.sanitized_goal
-    # Confirm pytest was NEVER called
     pytest_calls = [e for e in events if e.get("details", {}).get("action") == "tool_run_pytest"]
     assert len(pytest_calls) == 0
-    # Confirm Verhoeff validation tool was executed
     verhoeff_calls = [e for e in events if e.get("details", {}).get("action") == "tool_validate_aadhaar_verhoeff"]
     assert len(verhoeff_calls) == 1
