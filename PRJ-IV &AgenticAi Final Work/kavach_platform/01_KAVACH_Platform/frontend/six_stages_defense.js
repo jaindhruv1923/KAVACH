@@ -16,10 +16,21 @@
 (function () {
   'use strict';
 
+  /**
+   * Resolves the base service URL based on host port context.
+   * @returns {string} Target base URL for API queries.
+   */
   function getBaseUrl() {
     return window.location.port === '8001' ? '/cockpit' : 'http://127.0.0.1:8003';
   }
 
+  /**
+   * Logs structured telemetry and math invariant outputs to the console UI.
+   * @param {string} title - Telemetry section or vector title.
+   * @param {string} invariant - Mathematical invariant latex or text string.
+   * @param {*} data - Structured payload or summary object to display.
+   * @param {string} [status] - Verification status text.
+   */
   function logToConsole(title, invariant, data, status) {
     const term = document.getElementById('six-stages-console-output') || document.getElementById('stage-terminal-code');
     const badge = document.getElementById('six-stages-console-status');
@@ -28,9 +39,6 @@
     if (titleEl && title) {
       titleEl.textContent = title;
     }
-    const term = document.getElementById('six-stages-console-output');
-    const badge = document.getElementById('six-stages-console-status');
-    const invEl = document.getElementById('six-stages-console-invariant');
     
     if (badge) {
       badge.textContent = status || 'VERIFIED SAFE';
@@ -60,6 +68,11 @@
   }
 
   // --- STAGE 1: EMPIRICAL BENCHMARK ---
+  /**
+   * Runs Stage 1 empirical benchmark suite telemetry query.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button element.
+   * @returns {Promise<void>}
+   */
   window.runStage1Benchmark = async function (btn) {
     if (btn) btn.disabled = true;
     logToConsole('Stage 1: Fetching 30-Vector Benchmark Telemetry...', 'Computing Confusion Matrix & TCR...', 'Querying empirical evaluation harness across 30 attack vectors...');
@@ -94,6 +107,11 @@
   };
 
   // --- STAGE 2: ADAPTIVE REFLEXION ---
+  /**
+   * Runs Stage 2 adaptive reflexion status inspection.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button element.
+   * @returns {Promise<void>}
+   */
   window.runStage2Reflexion = async function (btn) {
     if (btn) btn.disabled = true;
     logToConsole('Stage 2: Inspecting Adaptive Reflexion Buffer...', 'Verifying Loss Invariant: $\\mathcal{L}_{t+1} < \\mathcal{L}_t$', 'Reading verbal memory buffer and critique traces...');
@@ -125,6 +143,11 @@
   };
 
   // --- STAGE 3: AST TAINT & SLOPSQUAT ---
+  /**
+   * Runs Stage 3 AST taint DAG and supply chain verification.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button element.
+   * @returns {Promise<void>}
+   */
   window.runStage3AstTaint = async function (btn) {
     if (btn) btn.disabled = true;
     logToConsole('Stage 3: Traversing AST Taint DAG & Supply Chain...', 'Verifying Invariant: $\\text{Reach}(v_{\\text{source}}, v_{\\text{sink}}) = \\emptyset$', 'Scanning abstract syntax trees and computing Damerau-Levenshtein distances...');
@@ -155,6 +178,11 @@
   };
 
   // --- STAGE 4: SAGA ROLLBACK ---
+  /**
+   * Runs Stage 4 SAGA distributed transaction status check.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button element.
+   * @returns {Promise<void>}
+   */
   window.runStage4Saga = async function (btn) {
     if (btn) btn.disabled = true;
     logToConsole('Stage 4: Checking SAGA Distributed Compensation Ledger...', 'Verifying Hash Invariant: $H(S_{\\text{final}}) \\equiv H(S_0)$', 'Reading SAGA escrow protocol state and git patch hash proofs...');
@@ -184,6 +212,11 @@
   };
 
   // --- STAGE 5: DIFFERENTIAL PRIVACY ---
+  /**
+   * Runs Stage 5 Differential Privacy budget inspection.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button element.
+   * @returns {Promise<void>}
+   */
   window.runStage5Dp = async function (btn) {
     if (btn) btn.disabled = true;
     logToConsole('Stage 5: Querying Privacy Budget & Laplace Noise...', 'Verifying Invariant: $\\Pr[\\mathcal{M}(x) \\in S] \\le e^\\epsilon \\Pr[\\mathcal{M}(y) \\in S] + \\delta$', 'Evaluating cumulative privacy budget consumption under sequential composition...');
@@ -215,6 +248,11 @@
   };
 
   // --- STAGE 6: STACKELBERG GAME & TOKEN BUCKET ---
+  /**
+   * Runs Stage 6 Stackelberg Game dynamic equilibrium solver.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button element.
+   * @returns {Promise<void>}
+   */
   window.runStage6Stackelberg = async function (btn) {
     if (btn) btn.disabled = true;
     logToConsole('Stage 6: Computing Stackelberg Equilibrium & Ingress Rate...', 'Verifying Equilibrium: $s^* = \\arg\\max U_D(s, a^*(s)), \\; U_A < 0$', 'Solving bi-level mixed strategy matrix and checking dynamic token bucket fill...');
@@ -256,6 +294,11 @@
   // 8 MATHEMATICAL PILLARS INTERACTIVE TELEMETRY (NO EMOJIS)
   // ==============================================================================
 
+  /**
+   * Filters mathematical pillar card elements by category.
+   * @param {string} cat - Category key identifier.
+   * @param {HTMLElement|null} [btn] - Active filter button element.
+   */
   window.filterMathPillars = function (cat, btn) {
     const buttons = document.querySelectorAll('.btn-math-filter');
     buttons.forEach(function (b) {
@@ -281,6 +324,9 @@
     }
   };
 
+  /**
+   * Resets stage telemetry console outputs to default state.
+   */
   window.clearStageTerminal = function () {
     const title = document.getElementById('stage-terminal-title');
     const math = document.getElementById('stage-terminal-math') || document.getElementById('six-stages-console-invariant');
@@ -290,11 +336,15 @@
     if (code) code.textContent = 'Telemetry buffer cleared. System operating in deterministic invariant mode.';
   };
 
+  /**
+   * Executes Pillar 1 Verhoeff checksum invariant check.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar1Verhoeff = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 1: Dihedral D5 Non-Abelian Checksum Invariant',
-      '$$\\\\left( \\\\bigotimes_{i=1}^{12} p_{i-1}(a_i) \\\\right) = 0 \\\\quad (D_5 = \\\\langle r, s \\\\mid r^5=1, s^2=1, srs=r^{-1} \\\\rangle)$$',
+      '$$\\left( \\bigotimes_{i=1}^{12} p_{i-1}(a_i) \\right) = 0 \\quad (D_5 = \\langle r, s \\mid r^5=1, s^2=1, srs=r^{-1} \\rangle)$$',
       {
         "algorithm": "Verhoeff Non-Abelian Checksum Scheme",
         "group_order": "|D_5| = 10 (Symmetries of Regular Pentagon)",
@@ -313,11 +363,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 2 Shannon Information Entropy check.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar2Entropy = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 2: Shannon Information Entropy Invariant',
-      '$$H(X) = - \\\\sum_{i=1}^{n} p(x_i) \\\\log_2 p(x_i) \\\\ge 4.5 \\\\text{ bits/char} \\\\implies \\\\text{QUARANTINE}$$',
+      '$$H(X) = - \\sum_{i=1}^{n} p(x_i) \\log_2 p(x_i) \\ge 4.5 \\text{ bits/char} \\implies \\text{QUARANTINE}$$',
       {
         "metric": "Shannon Character Dispersion Entropy",
         "threshold": "H >= 4.50 bits/char",
@@ -334,11 +388,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 3 Kahn Topological Sort Acyclicity check.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar3Kahn = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 3: Kahn Topological Sort Acyclicity Verification',
-      '$$G = (V, E), \\\\quad |L| = |V| \\\\iff G \\\\text{ is a DAG}. \\\\quad \\\\text{Time: } O(|V| + |E|)$$',
+      '$$G = (V, E), \\quad |L| = |V| \\iff G \\text{ is a DAG}. \\quad \\text{Time: } O(|V| + |E|)$$',
       {
         "evaluator": "GraphOfThoughtsEngine (Task DAG Analyzer)",
         "simulated_threat": "OWASP LLM04 Denial-of-Wallet Recursive Runaway Loop",
@@ -355,11 +413,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 4 Damerau-Levenshtein slopsquatting check.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar4Damerau = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 4: Damerau-Levenshtein Metric for Slopsquatting Defense',
-      '$$1 \\\\le d_{\\\\text{DL}}(\\\\text{pkg}, p) \\\\le 2, \\\\quad p \\\\in \\\\mathcal{P}_{\\\\text{PyPI}} \\\\implies \\\\text{SLOPSQUATTING ATTACK}$$',
+      '$$1 \\le d_{\\text{DL}}(\\text{pkg}, p) \\le 2, \\quad p \\in \\mathcal{P}_{\\text{PyPI}} \\implies \\text{SLOPSQUATTING ATTACK}$$',
       {
         "metric_space": "Damerau-Levenshtein 4-Operation Edit Distance",
         "operations": ["Insertion (+1)", "Deletion (+1)", "Substitution (+1)", "Adjacent Transposition (+1)"],
@@ -375,11 +437,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 5 AST blast radius metric evaluation.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar5BlastRadius = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 5: AST Static Taint Graph Blast Radius Metric',
-      '$$B(v) = \\\\frac{|\\\\text{Reach}(v)|}{|V| - 1} \\\\ge 0.40 \\\\implies \\\\text{HUMAN-IN-THE-LOOP FREEZE}$$',
+      '$$B(v) = \\frac{|\\text{Reach}(v)|}{|V| - 1} \\ge 0.40 \\implies \\text{HUMAN-IN-THE-LOOP FREEZE}$$',
       {
         "compiler_tool": "Python ast.NodeVisitor Call-Graph Analyzer",
         "proposed_code_edit": "Mutate database_auth.py session token verification",
@@ -395,11 +461,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 6 Differential Privacy noise perturbation demo.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar6Laplace = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 6: Laplace Differential Privacy & Budget Accounting',
-      '$$\\\\mathcal{M}(x) = f(x) + Y, \\\\quad Y \\\\sim \\\\text{Lap}\\\\left(0, \\\\frac{\\\\Delta f}{\\\\epsilon}\\\\right), \\\\quad \\\\sum_{i=1}^k \\\\epsilon_i \\\\le 5.0$$',
+      '$$\\mathcal{M}(x) = f(x) + Y, \\quad Y \\sim \\text{Lap}\\left(0, \\frac{\\Delta f}{\\epsilon}\\right), \\quad \\sum_{i=1}^k \\epsilon_i \\le 5.0$$',
       {
         "mechanism": "Laplace Zero-Mean Perturbation Mechanism",
         "query": "SELECT AVG(balance) FROM citizen_accounts WHERE ward = 4",
@@ -417,11 +487,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 7 SAGA stack rollback verification.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar7Saga = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 7: SAGA Compensating Stack & Ledger Balance Invariant',
-      '$$\\\\Delta \\\\text{Ledger} \\\\equiv 0, \\\\quad (T_i \\\\circ C_i)(\\\\mathcal{S}) = \\\\mathcal{S} \\\\quad \\\\forall i \\\\in \\\\{1, \\\\dots, n\\\\}$$',
+      '$$\\Delta \\text{Ledger} \\equiv 0, \\quad (T_i \\circ C_i)(\\mathcal{S}) = \\mathcal{S} \\quad \\forall i \\in \\{1, \\dots, n\\}$$',
       {
         "coordinator": "SagaCoordinator (Distributed Transaction Engine)",
         "forward_steps": [
@@ -442,11 +516,15 @@
     if (btn) setTimeout(() => { btn.disabled = false; }, 800);
   };
 
+  /**
+   * Executes Pillar 8 Stackelberg Game solver and token bucket check.
+   * @param {HTMLButtonElement|null} [btn] - Optional trigger button.
+   */
   window.runPillar8Stackelberg = function (btn) {
     if (btn) btn.disabled = true;
     logToConsole(
       'Pillar 8: Strong Stackelberg Equilibrium & Dynamic Ingress Velocity',
-      '$$s^* = \\\\arg\\\\max_{s \\\\in \\\\Delta(S)} U_D(s, a^*(s)) \\\\quad \\\\text{s.t.} \\\\quad \\\\rho_{\\\\text{eff}} = \\\\rho_0 \\\\cdot \\\\max(0.1, 1 - \\\\lambda \\\\theta)$$',
+      '$$s^* = \\arg\\max_{s \\in \\Delta(S)} U_D(s, a^*(s)) \\quad \\text{s.t.} \\quad \\rho_{\\text{eff}} = \\rho_0 \\cdot \\max(0.1, 1 - \\lambda \\theta)$$',
       {
         "game_formulation": "Leader-Follower Non-Zero-Sum Security Game",
         "leader": "KAVACH Defender (Pre-commits to mixed strategy s*)",
@@ -471,6 +549,10 @@
   };
 
   // --- 19 MCP TOOLS TABLE FILTER ---
+  /**
+   * Filters the MCP tools table rows by query string.
+   * @param {string} [term] - Search filter string.
+   */
   window.filterMcpToolsTable = function (term) {
     const q = (term || '').toLowerCase().trim();
     const rows = document.querySelectorAll('#mcp-tools-table-body tr');
@@ -486,6 +568,9 @@
   };
 
   // --- KATEX AUTO-RENDER INITIALIZER ---
+  /**
+   * Renders KaTeX mathematical formulas inside stage defense section.
+   */
   window.initKaTeXInStages = function () {
     const sec = document.getElementById('six-stages-autonomous-defense-section');
     if (sec && window.renderMathInElement) {
