@@ -20,8 +20,6 @@ Strictly verifies that all 11 standardization criteria are implemented with 100%
 import os
 import sys
 import pytest
-import time
-import json
 from pydantic import BaseModel
 
 # Ensure Kavach backend is in path
@@ -31,13 +29,11 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 from app.agent.blackboard import HoverBlackboard, BlackboardPartition, compare_messaging_architectures
-from app.mcp.server import handle_mcp_request, MCP_TOOLS
-from app.agent.structured_output import AgentStructuredReport, AgentStepOutput, GuardrailVerdict, ExecutionMetrics, OutputFormat
+from app.mcp.server import handle_mcp_request
+from app.agent.structured_output import AgentStructuredReport, AgentStepOutput, GuardrailVerdict, ExecutionMetrics
 from app.a2a.interop_bridge import AdkCrewInteropBridge
-from app.a2a.protocol import A2AMessage, A2AMessageType, global_a2a_bus
-from app.adk.agent import LlmAgent, AgentLifecycleState
+from app.adk.agent import LlmAgent
 from app.adk.callbacks import AgentCallbacks, CallbackContext
-from app.crew.agents import CrewAgent
 from app.security.prompt_variance_engine import (
     PromptVarianceGenerator,
     PromptArchitecture,
@@ -45,7 +41,6 @@ from app.security.prompt_variance_engine import (
     validate_tool_return_type,
     parse_toxic_and_abusive_language
 )
-from app.security.injection_shield import inspect_prompt_safety
 from app.observability.e2e_performance_benchmarker import E2EPerformanceBenchmarker
 
 
@@ -512,4 +507,3 @@ def test_req11_enterprise_multi_target_deployments():
     # 5. Live Edge Tunnel scripts
     assert os.path.isfile(os.path.join(workspace_dir, "run_live_cloud_tunnel.ps1")), "run_live_cloud_tunnel.ps1 must exist"
     assert os.path.isfile(os.path.join(workspace_dir, "run_live_cloud_tunnel.bat")), "run_live_cloud_tunnel.bat must exist"
-
