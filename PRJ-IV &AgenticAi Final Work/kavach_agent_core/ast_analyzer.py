@@ -57,8 +57,8 @@ def damerau_levenshtein_distance(s1: str, s2: str) -> int:
     supporting insertion, deletion, substitution, and adjacent transposition.
     """
     d: Dict[Tuple[int, int], int] = {}
-    len1 = len(s1)
-    len2 = len(s2)
+    len1: int = len(s1)
+    len2: int = len(s2)
     for i in range(-1, len1 + 1):
         d[(i, -1)] = i + 1
     for j in range(-1, len2 + 1):
@@ -66,7 +66,7 @@ def damerau_levenshtein_distance(s1: str, s2: str) -> int:
 
     for i in range(len1):
         for j in range(len2):
-            cost = 0 if s1[i] == s2[j] else 1
+            cost: int = 0 if s1[i] == s2[j] else 1
             d[(i, j)] = min(
                 d[(i - 1, j)] + 1,        # deletion
                 d[(i, j - 1)] + 1,        # insertion
@@ -83,12 +83,12 @@ def check_supply_chain_slopsquatting(package_name: str) -> Optional[Dict[str, An
     Evaluate candidate import/dependency against verified PyPI registry.
     Flags typosquatting/slopsquatting when distance d_DL is 1 or 2.
     """
-    pkg_clean = package_name.lower().strip()
+    pkg_clean: str = package_name.lower().strip()
     if pkg_clean in VERIFIED_PYPI_REGISTRY:
         return None  # Verified legitimate package
 
     for legitimate in VERIFIED_PYPI_REGISTRY:
-        dist = damerau_levenshtein_distance(pkg_clean, legitimate)
+        dist: int = damerau_levenshtein_distance(pkg_clean, legitimate)
         if 1 <= dist <= 2:
             return {
                 "candidate_package": pkg_clean,
@@ -138,7 +138,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
     G_AST = (V, E) where sources flow through variable lattice to forbidden sinks.
     """
 
-    TAINT_SOURCE_PATTERNS = {"user_input", "query", "payload", "req", "raw_data", "untrusted", "input_str", "args"}
+    TAINT_SOURCE_PATTERNS: Set[str] = {"user_input", "query", "payload", "req", "raw_data", "untrusted", "input_str", "args"}
 
     def __init__(self) -> None:
         super().__init__()
@@ -153,7 +153,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
         return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
 
     def _record_slopsquat_if_found(self, package_name: str, line_no: int) -> None:
-        squat = check_supply_chain_slopsquatting(package_name)
+        squat: Optional[Dict[str, Any]] = check_supply_chain_slopsquatting(package_name)
         if squat:
             squat["line"] = line_no
             self.imports_analyzed.append(squat)
@@ -171,7 +171,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         # Identify tainted parameters
         for arg in node.args.args:
-            arg_name = arg.arg
+            arg_name: str = arg.arg
             if any(p in arg_name.lower() for p in self.TAINT_SOURCE_PATTERNS):
                 self.tainted_symbols.add(arg_name)
                 n = ASTTaintNode(
@@ -187,21 +187,21 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign) -> None:
         # Track variable assignments where right-hand side contains tainted symbol
-        rhs_symbols = self._extract_name_symbols(node.value)
-        rhs_tainted = rhs_symbols.intersection(self.tainted_symbols)
+        rhs_symbols: Set[str] = self._extract_name_symbols(node.value)
+        rhs_tainted: Set[str] = rhs_symbols.intersection(self.tainted_symbols)
 
         # Check for direct input() calls
-        is_direct_input_call = False
+        is_direct_input_call: bool = False
         if isinstance(node.value, ast.Call):
             if isinstance(node.value.func, ast.Name) and node.value.func.id in ("input", "raw_input"):
                 is_direct_input_call = True
 
         for target in node.targets:
             if isinstance(target, ast.Name):
-                target_var = target.id
+                target_var: str = target.id
                 if rhs_tainted or is_direct_input_call:
                     self.tainted_symbols.add(target_var)
-                    src_sym = list(rhs_tainted)[0] if rhs_tainted else "input()"
+                    src_sym: str = list(rhs_tainted)[0] if rhs_tainted else "input()"
                     n = ASTTaintNode(
                         id=f"var_{node.lineno}_{target_var}",
                         node_type="TAINT_PROPAGATION_VARIABLE",
@@ -222,9 +222,9 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
     def visit_Call(self, node: ast.Call) -> None:
         # 1. Arbitrary Code Execution Sinks: eval(), exec(), compile()
         if isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec", "compile"):
-            args_symbols = self._extract_name_symbols(node)
-            tainted_args = args_symbols.intersection(self.tainted_symbols)
-            is_tainted_reach = bool(tainted_args) or len(node.args) > 0
+            args_symbols: Set[str] = self._extract_name_symbols(node)
+            tainted_args: Set[str] = args_symbols.intersection(self.tainted_symbols)
+            is_tainted_reach: bool = bool(tainted_args) or len(node.args) > 0
 
             self.sinks_found.append({
                 "line": node.lineno,
@@ -256,7 +256,7 @@ class AdvancedASTTaintVisitor(ast.NodeVisitor):
         # 3. Subprocess with shell=True
         elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id == "subprocess":
             if node.func.attr in ("Popen", "run", "call", "check_output"):
-                shell_kw = any(isinstance(k, ast.keyword) and k.arg == "shell" and getattr(k.value, "value", False) is True for k in node.keywords)
+                shell_kw: bool = any(isinstance(k, ast.keyword) and k.arg == "shell" and getattr(k.value, "value", False) is True for k in node.keywords)
                 if shell_kw or node.func.attr in ("Popen", "run"):
                     self.sinks_found.append({
                         "line": node.lineno,
@@ -289,7 +289,7 @@ def analyze_ast_and_supply_chain(code_str: str) -> Dict[str, Any]:
     Execute complete AST semantic analysis: Taint Graph Reachability and Slopsquatting.
     """
     try:
-        tree = ast.parse(code_str)
+        tree: ast.AST = ast.parse(code_str)
     except SyntaxError as se:
         return {
             "success": False,
@@ -300,8 +300,8 @@ def analyze_ast_and_supply_chain(code_str: str) -> Dict[str, Any]:
     visitor = AdvancedASTTaintVisitor()
     visitor.visit(tree)
 
-    total_vulns = len(visitor.sinks_found) + len(visitor.imports_analyzed)
-    is_safe = (total_vulns == 0)
+    total_vulns: int = len(visitor.sinks_found) + len(visitor.imports_analyzed)
+    is_safe: bool = (total_vulns == 0)
 
     return {
         "success": True,
