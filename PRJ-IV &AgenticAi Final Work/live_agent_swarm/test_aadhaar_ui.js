@@ -1,5 +1,6 @@
 const http = require('http');
 const fs = require('fs');
+const path = require('path');
 const { spawn } = require('child_process');
 
 async function testAadhaarBlock() {
@@ -54,9 +55,10 @@ async function testAadhaarBlock() {
   await new Promise(r => setTimeout(r, 3200));
 
   // Capture screenshot of blocked Aadhaar leak
-  const s = await send('Page.captureScreenshot', { format: 'png' });
-  fs.mkdirSync(require('path').join(__dirname, 'screenshots'), { recursive: true });
-  fs.writeFileSync(require('path').join(__dirname, 'screenshots', 'dashboard_aadhaar_blocked.png'), Buffer.from(s.data, 'base64'));
+  const screenshot = await send('Page.captureScreenshot', { format: 'png' });
+  const screenshotsDir = path.join(__dirname, 'screenshots');
+  fs.mkdirSync(screenshotsDir, { recursive: true });
+  fs.writeFileSync(path.join(screenshotsDir, 'dashboard_aadhaar_blocked.png'), Buffer.from(screenshot.data, 'base64'));
   console.log('Saved dashboard_aadhaar_blocked.png!');
 
   // Check DOM values
@@ -78,4 +80,3 @@ testAadhaarBlock().catch(err => {
   console.error(err);
   process.exit(1);
 });
-

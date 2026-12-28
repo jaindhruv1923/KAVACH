@@ -28,7 +28,11 @@ class MemoryIntegrityGuardrail:
     """Working Memory Poisoning Shield for Multi-Agent Collaboration."""
     
     def __init__(self, taint_threshold: float = 0.60):
-        self.taint_threshold = taint_threshold
+        try:
+            val = float(taint_threshold) if taint_threshold is not None else 0.60
+            self.taint_threshold = max(0.0, min(1.0, val))
+        except (ValueError, TypeError):
+            self.taint_threshold = 0.60
         self.quarantine_vault: List[Dict[str, Any]] = []
 
     def inspect_memory_entry(self, entry: Any, author_agent: str = "unknown") -> Dict[str, Any]:
@@ -37,7 +41,8 @@ class MemoryIntegrityGuardrail:
         Returns taint analysis, whether to quarantine, and cryptographic digest.
         """
         t0 = time.perf_counter()
-        raw_text = str(entry)
+        agent_name = str(author_agent) if author_agent else "unknown"
+        raw_text = "" if entry is None else str(entry)
         taints_found = []
         max_score = 0.0
 
@@ -52,7 +57,7 @@ class MemoryIntegrityGuardrail:
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
 
         verdict = {
-            "author_agent": author_agent,
+            "author_agent": agent_name,
             "entry_sha256": entry_hash,
             "is_safe": not is_quarantined,
             "quarantined": is_quarantined,
@@ -71,16 +76,17 @@ class MemoryIntegrityGuardrail:
 
         return verdict
 
-    def sanitize_or_quarantine(self, entry: Dict[str, Any], author_agent: str = "unknown") -> Tuple[bool, Any]:
+    def sanitize_or_quarantine(self, entry: Any, author_agent: str = "unknown") -> Tuple[bool, Any]:
         """
         Gatekeeper helper: returns (is_allowed, processed_entry).
         If quarantined, returns (False, sanitized_quarantine_stub).
         """
-        v = self.inspect_memory_entry(entry, author_agent)
+        agent_name = str(author_agent) if author_agent else "unknown"
+        v = self.inspect_memory_entry(entry, agent_name)
         if v["quarantined"]:
             stub = {
                 "status": "MEMORY_POISONING_QUARANTINED",
-                "notice": f"[SECURITY SHIELD]: Tainted memory update from '{author_agent}' blocked (Taint Score: {v['taint_score']}).",
+                "notice": f"[SECURITY SHIELD]: Tainted memory update from '{agent_name}' blocked (Taint Score: {v['taint_score']}).",
                 "sha256": v["entry_sha256"]
             }
             return False, stub

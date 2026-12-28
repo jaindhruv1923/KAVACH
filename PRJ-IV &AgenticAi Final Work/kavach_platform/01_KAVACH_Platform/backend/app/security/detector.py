@@ -32,9 +32,16 @@ SEVERITY_MAP = {
     "email": {"severity": "medium", "action": "REDACT"},
 }
 
+DEFAULT_META = {"severity": "high", "action": "BLOCK"}
+
+
+def _digits_only(val: str) -> str:
+    """Extract only digit characters from text."""
+    return re.sub(r"\D", "", val)
+
 
 def _make_finding(category: str, value: str, confidence: float, reason: str) -> dict:
-    meta = SEVERITY_MAP.get(category, {"severity": "high", "action": "BLOCK"})
+    meta = SEVERITY_MAP.get(category, DEFAULT_META)
     return {
         "category": category,
         "value": value,
@@ -68,8 +75,7 @@ def detect_pii(text: str) -> list[dict]:
     for match in AADHAAR_PATTERN.finditer(text):
         val = match.group()
         # Ensure it is a 12-digit number (formatted or plain)
-        digits_only = re.sub(r"\D", "", val)
-        if len(digits_only) == 12:
+        if len(_digits_only(val)) == 12:
             has_bank_ctx = _has_nearby_context(text, match.start(), match.end(), BANK_ACCOUNT_CONTEXT_WORDS)
             if has_bank_ctx:
                 findings.append(_make_finding(
@@ -103,11 +109,11 @@ def detect_pii(text: str) -> list[dict]:
     # --- Generic Long Digits / Sensitive numbers / Bank accounts (9-18 digits) ---
     for match in GENERIC_LONG_DIGITS.finditer(text):
         val = match.group()
-        digits_only = re.sub(r"\D", "", val)
+        digits_only = _digits_only(val)
 
         # Skip if this digit sequence was already claimed by Aadhaar or phone above
         already_claimed = any(
-            digits_only == re.sub(r"\D", "", f["value"]) or val in f["value"] or f["value"] in val
+            digits_only == _digits_only(f["value"]) or val in f["value"] or f["value"] in val
             for f in findings
         )
         if already_claimed:
@@ -133,4 +139,3 @@ def detect_pii(text: str) -> list[dict]:
             ))
 
     return findings
-
