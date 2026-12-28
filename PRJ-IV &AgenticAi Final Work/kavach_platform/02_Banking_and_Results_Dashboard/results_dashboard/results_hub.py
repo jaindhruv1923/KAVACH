@@ -115,7 +115,26 @@ class UnifiedResultsHub:
         details: Optional[Dict[str, Any]] = None,
         event_id: Optional[str] = None
     ) -> Dict[str, Any]:
-        """Atomically logs a cross-platform event into SQLite WAL ledger."""
+        """
+        Atomically logs a cross-platform event into SQLite WAL ledger.
+
+        Args:
+            platform: The originating platform (e.g., KAVACH or BANKING).
+            category: The category of the event.
+            action_title: Short title describing the action.
+            actor: The entity performing the action.
+            target: The target of the action.
+            status: Outcome status of the event.
+            risk_score: Numerical risk score associated with the event.
+            risk_level: Categorical risk level (e.g., SAFE, HIGH).
+            amount: Monetary amount if applicable.
+            summary: Textual summary of the event.
+            details: Additional dictionary details.
+            event_id: Optional pre-generated event identifier.
+
+        Returns:
+            A dictionary containing the recorded event data and its computed Merkle hash.
+        """
         now = time.time()
         p_prefix = platform[:3].upper() if platform else "SYS"
         evt_id = event_id or f"EVT-{p_prefix}-{uuid.uuid4().hex[:8].upper()}"
@@ -170,7 +189,18 @@ class UnifiedResultsHub:
         search_query: Optional[str] = None,
         limit: int = 100
     ) -> List[Dict[str, Any]]:
-        """Queries stored events with flexible filtering."""
+        """
+        Queries stored events with flexible filtering.
+
+        Args:
+            platform: Optional platform filter.
+            status: Optional status filter.
+            search_query: Optional search keyword for action titles, summaries, actors, or targets.
+            limit: Maximum number of events to return.
+
+        Returns:
+            A list of event dictionaries matching the criteria.
+        """
         query = "SELECT * FROM unified_events WHERE 1=1"
         params = []
 
@@ -247,7 +277,20 @@ class UnifiedResultsHub:
         duration_seconds: float,
         details: Optional[Dict[str, Any]] = None
     ) -> Dict[str, Any]:
-        """Logs test execution result with Merkle verification hash."""
+        """
+        Logs test execution result with Merkle verification hash.
+
+        Args:
+            suite_name: Name of the test suite.
+            total_tests: Total number of executed tests.
+            passed_tests: Number of passed tests.
+            failed_tests: Number of failed tests.
+            duration_seconds: Execution duration in seconds.
+            details: Optional dictionary with additional test run context.
+
+        Returns:
+            A dictionary containing the recorded test run metadata and Merkle root.
+        """
         now = time.time()
         run_id = f"RUN-{uuid.uuid4().hex[:8].upper()}"
         pass_rate = round((passed_tests / total_tests * 100.0), 2) if total_tests > 0 else 100.0
@@ -284,7 +327,15 @@ class UnifiedResultsHub:
         }
 
     def get_test_runs(self, limit: int = 10) -> List[Dict[str, Any]]:
-        """Queries recent test runs."""
+        """
+        Queries recent test runs.
+
+        Args:
+            limit: Maximum number of test runs to return.
+
+        Returns:
+            A list of test run dictionaries.
+        """
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM test_runs ORDER BY timestamp DESC LIMIT ?;", (limit,))
