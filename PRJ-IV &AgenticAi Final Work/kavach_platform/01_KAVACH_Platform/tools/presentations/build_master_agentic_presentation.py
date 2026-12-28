@@ -49,7 +49,7 @@ def create_slide(tag="KAVACH  |  ENTERPRISE AGENTIC DEVOPS PLATFORM"):
     add_text(slide, f"{slide_num:02d} / 33", 11.5, 0.28, 1.2, 0.25, size=9, color=TEXT_DIM, bold=True, align=PP_ALIGN.RIGHT)
     return slide
 
-def add_text(slide, text, left, top, width, height, size=13, color=TEXT_WHITE, bold=False, align=PP_ALIGN.LEFT, font_name="Segoe UI"):
+def add_text(slide, text: str, left: float, top: float, width: float, height: float, size: int = 13, color=TEXT_WHITE, bold: bool = False, align=PP_ALIGN.LEFT, font_name: str = "Segoe UI"):
     box = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
     tf = box.text_frame
     tf.clear()
