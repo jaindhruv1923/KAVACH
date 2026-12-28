@@ -1,6 +1,8 @@
 const http = require('http');
 const { spawn } = require('child_process');
 
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function testAllChips() {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   const edge = spawn(edgePath, [
@@ -10,7 +12,7 @@ async function testAllChips() {
     'http://127.0.0.1:5500/final_project/KAVACH-main/01_KAVACH_Platform/frontend/index.html'
   ]);
 
-  await new Promise(r => setTimeout(r, 2000));
+  await delay(2000);
 
   const json = await new Promise((resolve, reject) => {
     http.get('http://127.0.0.1:9250/json', res => {
@@ -41,7 +43,7 @@ async function testAllChips() {
   }
 
   await send('Runtime.enable');
-  await new Promise(r => setTimeout(r, 1000));
+  await delay(1000);
 
   const evalCode = `
     (function() {
