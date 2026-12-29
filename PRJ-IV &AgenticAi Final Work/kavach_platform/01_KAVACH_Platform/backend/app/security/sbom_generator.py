@@ -32,8 +32,12 @@ def generate_cryptographic_sbom(
     Generate an enterprise-grade CycloneDX-aligned SBOM with cryptographic attestation.
     """
     now_iso = datetime.now(timezone.utc).isoformat()
-    files_changed = files_changed or []
-    dependencies = dependencies or ["fastapi", "uvicorn", "pydantic", "pytest", "qdrant-client"]
+    files_changed = files_changed if files_changed is not None else []
+    dependencies = (
+        dependencies
+        if dependencies is not None
+        else ["fastapi", "uvicorn", "pydantic", "pytest", "qdrant-client"]
+    )
 
     # 1. Components Catalog
     components: List[Dict[str, Any]] = []
