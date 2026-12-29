@@ -1,8 +1,11 @@
 from pathlib import Path
+from typing import Sequence
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.shapes.autoshape import Shape
+from pptx.slide import Slide
 from pptx.util import Inches, Pt
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +25,7 @@ AMBER = RGBColor(246, 181, 74)
 RED = RGBColor(240, 100, 100)
 
 
-def blank_slide(prs):
+def blank_slide(prs) -> Slide:
     layout = next((item for item in prs.slide_layouts if not item.placeholders), prs.slide_layouts[-1])
     slide = prs.slides.add_slide(layout)
     slide.background.fill.solid()
@@ -32,7 +35,7 @@ def blank_slide(prs):
     return slide
 
 
-def add_text(slide, text, left, top, width, height, size=16, color=WHITE, bold=False, align=PP_ALIGN.LEFT):
+def add_text(slide: Slide, text: str, left: float, top: float, width: float, height: float, size: int = 16, color: RGBColor = WHITE, bold: bool = False, align: PP_ALIGN = PP_ALIGN.LEFT) -> Shape:
     box = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
     frame = box.text_frame
     frame.clear()
@@ -51,7 +54,7 @@ def add_text(slide, text, left, top, width, height, size=16, color=WHITE, bold=F
     return box
 
 
-def panel(slide, left, top, width, height, fill=PANEL, line=RGBColor(54, 81, 119)):
+def panel(slide: Slide, left: float, top: float, width: float, height: float, fill: RGBColor = PANEL, line: RGBColor = RGBColor(54, 81, 119)) -> Shape:
     shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     shape.fill.solid()
     shape.fill.fore_color.rgb = fill
@@ -60,12 +63,12 @@ def panel(slide, left, top, width, height, fill=PANEL, line=RGBColor(54, 81, 119
     return shape
 
 
-def heading(slide, title, subtitle):
+def heading(slide: Slide, title: str, subtitle: str) -> None:
     add_text(slide, title, 0.55, 0.72, 12.0, 0.52, 25, WHITE, True)
     add_text(slide, subtitle, 0.55, 1.32, 11.8, 0.32, 11, MUTED)
 
 
-def bullets(slide, values, left, top, width, height, size=14, color=MUTED):
+def bullets(slide: Slide, values: Sequence[str], left: float, top: float, width: float, height: float, size: int = 14, color: RGBColor = MUTED) -> None:
     add_text(slide, "\n".join("•  " + value for value in values), left, top, width, height, size, color)
 
 
