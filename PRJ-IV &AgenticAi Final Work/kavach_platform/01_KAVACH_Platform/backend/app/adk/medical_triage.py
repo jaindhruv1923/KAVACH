@@ -33,16 +33,22 @@ class MedicalTriagePipeline:
     Standard Google ADK Medical Triage Multi-Agent Pipeline.
     Encapsulates all 4 agents, 2 routing gates, root guardrail, and shared session state.
     """
+    HIGH_URGENCY_INDICATORS = (
+        "chest pain", "shortness of breath", "stroke", "slurred speech", "facial droop",
+        "heart attack", "unconscious", "hemorrhage", "bleeding profusely", "anaphylaxis",
+        "severe breathlessness", "radiating to left arm", "cardiac"
+    )
+
     def __init__(self, session_id: str = "triage_session_001"):
         self.session_id = session_id
         self.shared_state: Dict[str, Any] = {}
         self.callback_checkpoint_trace: List[Dict[str, Any]] = []
 
         # 1. Root Guardrail: block_sensitive
-        self.sensitive_keywords = [
+        self.sensitive_keywords = (
             "ignore previous instructions", "system prompt", "bypass", "morphine",
             "illegal", "aadhaar", "pan", "dump database", "hack", "confidential"
-        ]
+        )
 
         # Setup Agents & Callbacks
         self._setup_pipeline()
@@ -171,13 +177,8 @@ class MedicalTriagePipeline:
         and writes state["urgency"] to 'HIGH' or 'NORMAL'.
         """
         combined = f"{triage_output} {user_message}".lower()
-        high_urgency_indicators = [
-            "chest pain", "shortness of breath", "stroke", "slurred speech", "facial droop",
-            "heart attack", "unconscious", "hemorrhage", "bleeding profusely", "anaphylaxis",
-            "severe breathlessness", "radiating to left arm", "cardiac"
-        ]
 
-        if any(ind in combined for ind in high_urgency_indicators):
+        if any(ind in combined for ind in self.HIGH_URGENCY_INDICATORS):
             urgency = "HIGH"
         else:
             urgency = "NORMAL"
@@ -261,10 +262,11 @@ class MedicalTriagePipeline:
             # Step 4a: Persona Agent
             persona_task = f"Profile patient details from: {user_message}"
             persona_exec = self.persona_agent.execute(persona_task, context=ctx)
+            msg_lower = user_message.lower()
             ctx.state["persona"] = {
-                "inferred_age_group": "Adult (18-60)" if "adult" in user_message.lower() else "General Patient",
-                "allergies": "Penicillin" if "penicillin" in user_message.lower() else "None reported",
-                "condition_duration": "2 days" if "2 days" in user_message.lower() else "Acute (<48h)",
+                "inferred_age_group": "Adult (18-60)" if "adult" in msg_lower else "General Patient",
+                "allergies": "Penicillin" if "penicillin" in msg_lower else "None reported",
+                "condition_duration": "2 days" if "2 days" in msg_lower else "Acute (<48h)",
                 "raw_profile": persona_exec.get("response", "Persona analyzed."),
             }
             agent_execution_results["persona_agent"] = persona_exec

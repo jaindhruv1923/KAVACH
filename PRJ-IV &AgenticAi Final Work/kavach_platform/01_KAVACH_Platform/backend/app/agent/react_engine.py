@@ -417,12 +417,26 @@ Format 2 (Task Finished):
         if any(w in task_lower for w in ["fix", "modify", "patch", "update", "edit", "add"]):
             if "propose_code_patch" not in executed_actions:
                 target_file = "01_KAVACH_Platform/backend/app/agent/planner.py"
+                abs_target = os.path.join(self.workspace_root, target_file) if not os.path.isabs(target_file) else target_file
+                if history:
+                    raw = history[-1].observation.get("raw_text")
+                    if raw is None and os.path.isfile(abs_target):
+                        try:
+                            with open(abs_target, "r", encoding="utf-8") as f:
+                                raw = f.read()
+                        except OSError:
+                            raw = None
+                    base_content = raw if raw is not None else "# Existing code\n"
+                    modified_content = "# KAVACH Auto-Planned Patch\n" + base_content
+                else:
+                    modified_content = "# Verified patch\n"
+
                 return {
                     "thought": "User requested code modification. Proposing safe, verified patch with syntax check for review.",
                     "action": "propose_code_patch",
                     "action_input": {
                         "file_path": target_file,
-                        "modified_content": "# KAVACH Auto-Planned Patch\n" + history[-1].observation.get("raw_text", "# Existing code\n") if history else "# Verified patch\n",
+                        "modified_content": modified_content,
                         "change_rationale": "Automated patch proposal satisfying user request.",
                     },
                 }
