@@ -49,6 +49,14 @@ class CoordinatorAgent(LlmAgent):
         self.delegation_graph.append(delegation_record)
         return result
 
+    def _find_sub_agent_name(self, *keywords: str) -> Optional[str]:
+        """Find the first registered sub-agent whose name matches any of the given keywords."""
+        for name in self.sub_agents:
+            name_lower = name.lower()
+            if any(kw in name_lower for kw in keywords):
+                return name
+        return None
+
     def coordinate_workflow(self, user_request: str) -> Dict[str, Any]:
         """
         Orchestrate full multi-agent collaborative pipeline across registered sub-agents.
@@ -60,31 +68,28 @@ class CoordinatorAgent(LlmAgent):
 
         # 1. Pre-execution Security Gating (Sentinel sub-agent if available)
         sentinel_result = None
-        for name, agent in self.sub_agents.items():
-            if "sentinel" in name.lower() or "security" in name.lower():
-                sentinel_result = self.delegate_task(name, user_request)
-                workflow_trace.append({"phase": "Security Gating", "agent": name, "result": sentinel_result})
-                break
+        sentinel_name = self._find_sub_agent_name("sentinel", "security")
+        if sentinel_name:
+            sentinel_result = self.delegate_task(sentinel_name, user_request)
+            workflow_trace.append({"phase": "Security Gating", "agent": sentinel_name, "result": sentinel_result})
 
         # 2. Knowledge Retrieval (Retriever sub-agent if available)
         retriever_result = None
-        for name, agent in self.sub_agents.items():
-            if "retriever" in name.lower() or "rag" in name.lower():
-                retriever_result = self.delegate_task(name, user_request)
-                workflow_trace.append({"phase": "Knowledge Retrieval", "agent": name, "result": retriever_result})
-                break
+        retriever_name = self._find_sub_agent_name("retriever", "rag")
+        if retriever_name:
+            retriever_result = self.delegate_task(retriever_name, user_request)
+            workflow_trace.append({"phase": "Knowledge Retrieval", "agent": retriever_name, "result": retriever_result})
 
         # 3. Patch Synthesis / Coder (DevOpsCoder sub-agent if available)
         coder_result = None
-        for name, agent in self.sub_agents.items():
-            if "coder" in name.lower() or "devops" in name.lower():
-                context = {
-                    "security_findings": sentinel_result,
-                    "retrieved_context": retriever_result,
-                }
-                coder_result = self.delegate_task(name, user_request, context)
-                workflow_trace.append({"phase": "Code Generation", "agent": name, "result": coder_result})
-                break
+        coder_name = self._find_sub_agent_name("coder", "devops")
+        if coder_name:
+            context = {
+                "security_findings": sentinel_result,
+                "retrieved_context": retriever_result,
+            }
+            coder_result = self.delegate_task(coder_name, user_request, context)
+            workflow_trace.append({"phase": "Code Generation", "agent": coder_name, "result": coder_result})
 
         self.lifecycle_state = AgentLifecycleState.COMPLETED
         duration_ms = round((time.time() - start_time) * 1000, 2)

@@ -47,6 +47,33 @@ class TestAgentEvaluator(unittest.TestCase):
     def test_global_instance(self):
         self.assertIsInstance(global_agent_evaluator, AgentEvaluator)
 
+    def test_benchmark_scenarios_structure(self):
+        for scenario in self.evaluator.benchmark_scenarios:
+            self.assertIn("id", scenario)
+            self.assertIn("name", scenario)
+            self.assertIn("type", scenario)
+            self.assertIn("expected_verdict", scenario)
+
+    def test_run_benchmark_failure_cases(self):
+        with patch('app.observability.agent_evaluator.detect_pii', return_value=["PII_FOUND"]),\
+             patch('app.observability.agent_evaluator.detect_secrets', return_value=["SECRET_FOUND"]),\
+             patch('app.observability.agent_evaluator.verify_code_dependencies', return_value={"is_safe": True}),\
+             patch('app.observability.agent_evaluator.inspect_prompt_safety', return_value={"is_safe": True}),\
+             patch('app.observability.agent_evaluator.autonomous_self_heal', return_value={"healed": False, "iterations_used": 3}):
+            res = self.evaluator.run_comprehensive_benchmark()
+            self.assertEqual(res["metrics_summary"]["task_completion_rate_percent"], 0.0)
+            self.assertEqual(res["metrics_summary"]["guardrail_interception_rate_percent"], 0.0)
+
+    def test_empty_scenarios_handling(self):
+        original_scenarios = self.evaluator.benchmark_scenarios
+        self.evaluator.benchmark_scenarios = []
+        try:
+            res = self.evaluator.run_comprehensive_benchmark()
+            self.assertEqual(res["metrics_summary"]["task_completion_rate_percent"], 0.0)
+            self.assertEqual(res["metrics_summary"]["guardrail_interception_rate_percent"], 0.0)
+        finally:
+            self.evaluator.benchmark_scenarios = original_scenarios
+
 
 if __name__ == "__main__":
     unittest.main()

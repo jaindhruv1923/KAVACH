@@ -8,6 +8,7 @@ STYLE_PATH = os.path.join(FRONTEND_DIR, "style.css")
 ACADEMIC_JS_PATH = os.path.join(FRONTEND_DIR, "academic_weapon.js")
 
 def update_academic_js():
+    """Inject shortName properties and update chip HTML rendering loop in academic_weapon.js."""
     with open(ACADEMIC_JS_PATH, "r", encoding="utf-8") as f:
         code = f.read()
 
@@ -53,6 +54,7 @@ def update_academic_js():
         f.write(code)
 
 def update_index_html():
+    """Remove inline styles on pillars strip container and update cache-busting version parameters."""
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -78,6 +80,7 @@ def update_index_html():
         f.write(html)
 
 def update_style_css():
+    """Update responsive grid rules and button styling for academic pillar chips in style.css."""
     with open(STYLE_PATH, "r", encoding="utf-8") as f:
         css = f.read()
 
@@ -85,7 +88,7 @@ def update_style_css():
 
     # Replace old .academic-pillars-strip and .academic-pillar-chip styles
     strip_block_pat = r'\.academic-pillars-strip\s*\{[^}]*\}'
-    new_strip_css = """.academic-pillars-strip {
+    new_strip_css = """\.academic-pillars-strip {
   display: grid !important;
   grid-template-columns: repeat(5, 1fr) !important;
   gap: 10px !important;
@@ -120,7 +123,7 @@ def update_style_css():
 
     # Replace chip styles
     chip_block_pat = r'\.academic-pillar-chip\s*\{[^}]*\}'
-    new_chip_css = """.academic-pillar-chip {
+    new_chip_css = """\.academic-pillar-chip {
   padding: 8px 12px !important;
   border-radius: 9px !important;
   border: 1px solid #E2E8F0 !important;
@@ -171,4 +174,3 @@ if __name__ == "__main__":
     update_index_html()
     update_style_css()
     print("Academic pillar chips sizing and formatting completed successfully!")
-
