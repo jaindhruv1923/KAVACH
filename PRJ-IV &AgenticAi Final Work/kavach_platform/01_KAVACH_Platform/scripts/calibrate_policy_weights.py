@@ -36,16 +36,22 @@ def sigmoid(z: float) -> float:
 
 def extract_features(text: str) -> Dict[str, float]:
     """Extract (action_risk, max_sev, shannon_entropy) feature tuple for candidate text."""
+    if not isinstance(text, str) or not text.strip():
+        return {
+            "action_risk": 0.1,
+            "max_sev": 0.0,
+            "entropy": 0.0
+        }
+
     action_risk_tier = classify_action_risk(text)
     action_risk_score = ACTION_WEIGHTS.get(action_risk_tier, 0.1)
 
-    
-    pii_findings = detect_pii(text)
-    secret_findings = detect_secrets(text)
+    pii_findings = detect_pii(text) or []
+    secret_findings = detect_secrets(text) or []
     all_findings = pii_findings + secret_findings
 
     sev_map = {"low": 0.25, "medium": 0.50, "high": 0.80, "critical": 1.0}
-    max_sev = max((sev_map.get(f.get("severity", "low"), 0.25) for f in all_findings), default=0.0)
+    max_sev = max((sev_map.get(f.get("severity", "low") if isinstance(f, dict) else "low", 0.25) for f in all_findings), default=0.0)
 
     # Shannon entropy of tokens
     tokens = text.split()
@@ -96,7 +102,9 @@ def calibrate():
     # Precompute features
     features_and_labels = []
     for item in data:
-        feat = extract_features(item["text"])
+        if not isinstance(item, dict):
+            continue
+        feat = extract_features(item.get("text", ""))
         label = bool(item.get("sensitive", False))
         features_and_labels.append((feat, label))
 
@@ -182,6 +190,7 @@ def calibrate():
     }
 
     out_file = os.path.join(DOCS_DIR, "POLICY_CALIBRATION_REPORT.json")
+    os.makedirs(os.path.dirname(out_file), exist_ok=True)
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
 
