@@ -53,8 +53,7 @@ class TestGenerateMetrics(unittest.TestCase):
 
     def test_get_machine_specs(self):
         specs = generate_metrics.get_machine_specs()
-        if not isinstance(specs, dict):
-            specs = {}
+        self.assertIsInstance(specs, dict)
         self.assertIn("os", specs)
         self.assertIn("platform", specs)
         self.assertIn("architecture", specs)
