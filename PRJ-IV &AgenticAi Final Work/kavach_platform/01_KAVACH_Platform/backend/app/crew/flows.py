@@ -11,23 +11,23 @@ import time
 import inspect
 
 
-def start(method: Callable) -> Callable:
+def start(method: Callable[..., Any]) -> Callable[..., Any]:
     """Decorator marking the entrypoint method of a CrewAI Flow."""
     method._is_flow_start = True
     return method
 
 
-def listen(target_step_name: str) -> Callable:
+def listen(target_step_name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Decorator marking a method that executes upon completion of a target step."""
-    def decorator(method: Callable) -> Callable:
+    def decorator(method: Callable[..., Any]) -> Callable[..., Any]:
         method._flow_listen_target = target_step_name
         return method
     return decorator
 
 
-def router(target_step_name: str) -> Callable:
+def router(target_step_name: str) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Decorator marking a method that routes execution conditionally to next steps."""
-    def decorator(method: Callable) -> Callable:
+    def decorator(method: Callable[..., Any]) -> Callable[..., Any]:
         method._is_flow_router = True
         method._flow_router_target = target_step_name
         return method
@@ -36,7 +36,7 @@ def router(target_step_name: str) -> Callable:
 
 class BaseFlow:
     """Base class for stateful CrewAI Flows."""
-    def __init__(self):
+    def __init__(self) -> None:
         self.state: Dict[str, Any] = {}
         self.execution_log: List[Dict[str, Any]] = []
 
@@ -123,7 +123,7 @@ class KavachDevOpsFlow(BaseFlow):
     """
 
     @start
-    def audit_incoming_request(self):
+    def audit_incoming_request(self) -> Dict[str, Any]:
         """Step 1: Pre-Execution Guardrails Audit."""
         from app.security.detector import detect_pii
         from app.security.secret_detector import detect_secrets
@@ -135,7 +135,7 @@ class KavachDevOpsFlow(BaseFlow):
         return {"findings_count": len(findings), "is_safe": self.state["is_safe"]}
 
     @listen("audit_incoming_request")
-    def synthesize_and_validate_patch(self):
+    def synthesize_and_validate_patch(self) -> Dict[str, Any]:
         """Step 2: Generate patch and verify dependencies via PyPI firewall."""
         from app.security.package_firewall import verify_code_dependencies
 
@@ -146,7 +146,7 @@ class KavachDevOpsFlow(BaseFlow):
         return pkg_result
 
     @listen("synthesize_and_validate_patch")
-    def generate_attestation_and_sbom(self):
+    def generate_attestation_and_sbom(self) -> Dict[str, Any]:
         """Step 3: Generate SLSA Level-3 CycloneDX SBOM upon verified execution."""
         from app.security.sbom_generator import generate_cryptographic_sbom
 

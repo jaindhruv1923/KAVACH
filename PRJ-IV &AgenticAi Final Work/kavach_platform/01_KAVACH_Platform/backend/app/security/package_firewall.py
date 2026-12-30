@@ -129,11 +129,14 @@ def query_pypi_package(package_name: str, timeout: float = 3.0) -> Optional[Dict
             _PACKAGE_CACHE[pkg_key] = meta
             return meta
     except urllib.error.HTTPError as e:
-        if e.code == 404:
-            _PACKAGE_CACHE[pkg_key] = None
-            return None
-        # In case of 5xx or transient errors, return stub with warning
-        return {"version": "unverified", "summary": f"PyPI check returned HTTP {e.code}", "status": "NETWORK_UNAVAILABLE"}
+        try:
+            if e.code == 404:
+                _PACKAGE_CACHE[pkg_key] = None
+                return None
+            # In case of 5xx or transient errors, return stub with warning
+            return {"version": "unverified", "summary": f"PyPI check returned HTTP {e.code}", "status": "NETWORK_UNAVAILABLE"}
+        finally:
+            e.close()
     except Exception as e:
         # Network timeout or offline mode - return explicit network unavailable dict rather than None
         return {"version": "unverified", "summary": f"Network unavailable or offline ({e})", "status": "NETWORK_UNAVAILABLE"}
@@ -142,7 +145,8 @@ def query_pypi_package(package_name: str, timeout: float = 3.0) -> Optional[Dict
 def verify_code_dependencies(
     python_code: str,
     project_internal_modules: Optional[Set[str]] = None,
-    allow_network_query: bool = True
+    allow_network_query: bool = True,
+    timeout: float = 3.0
 ) -> Dict[str, Any]:
     """
     Audit code dependencies against PyPI to flag hallucinated or non-existent packages.
@@ -199,7 +203,7 @@ def verify_code_dependencies(
             warnings.append(f"Network verification skipped for '{pkg}' (offline mode)")
             continue
 
-        meta = query_pypi_package(clean_name)
+        meta = query_pypi_package(clean_name, timeout=timeout)
         if meta is None:
             # Explicit HTTP 404 from PyPI and not installed locally -> Hallucinated package
             hallucinated.append(pkg)

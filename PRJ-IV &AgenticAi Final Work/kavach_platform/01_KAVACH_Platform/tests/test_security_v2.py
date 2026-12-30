@@ -22,7 +22,7 @@ class TestSecretDetector:
     def test_detects_provider_prefixed_key(self):
         text = "API_KEY=sk-abc123XYZ789defGHI456jklMNO"
         findings = detect_secrets(text)
-        assert len(findings) > 0
+        assert findings
         assert findings[0]["category"] == "credential"
         assert findings[0]["severity"] == "critical"
         assert findings[0]["action"] == "BLOCK"
@@ -32,19 +32,19 @@ class TestSecretDetector:
         is the false-positive case the entropy gate exists to prevent."""
         text = "API_KEY=your_key_here"
         findings = detect_secrets(text)
-        assert len(findings) == 0
+        assert not findings
 
     def test_detects_high_entropy_password(self):
         text = "password: correcthorsebatterystaple99xz"
         findings = detect_secrets(text)
-        assert len(findings) > 0
+        assert findings
         assert findings[0]["category"] == "credential"
 
     def test_ignores_low_entropy_short_word(self):
         """A short, low-entropy assignment shouldn't be flagged as a secret."""
         text = "status: ok"
         findings = detect_secrets(text)
-        assert len(findings) == 0
+        assert not findings
 
     def test_hinglish_password_mention_not_yet_detected(self):
         """
