@@ -9,16 +9,16 @@ Enables privacy-preserving cloud LLM interactions:
 """
 
 import uuid
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Tuple, Optional
 from app.security.detector import detect_pii
 
 
 class TokenVault:
-    def __init__(self):
+    def __init__(self) -> None:
         # Maps vault_id -> {token -> original_value}
         self._vaults: Dict[str, Dict[str, str]] = {}
 
-    def tokenize_text(self, text: str, vault_id: str = None) -> Tuple[str, str, Dict[str, Any]]:
+    def tokenize_text(self, text: str, vault_id: Optional[str] = None) -> Tuple[str, str, Dict[str, Any]]:
         """
         Scan text for PII/secrets, replace each finding with a safe token,
         and store the mapping in the session vault.
@@ -40,7 +40,7 @@ class TokenVault:
             }
 
         tokenized_text = text
-        token_map: Dict[str, str] = {}
+        token_map: Dict[str, Any] = {}
         counter = len(vault) + 1
 
         # Replace findings from longest to shortest to avoid partial replacements
