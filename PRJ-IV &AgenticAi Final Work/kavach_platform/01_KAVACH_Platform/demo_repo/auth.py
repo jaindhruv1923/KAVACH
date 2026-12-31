@@ -4,6 +4,7 @@ Shows typical code structure that Kavach will analyze.
 """
 
 import hashlib
+import hmac
 from typing import Optional
 
 
@@ -26,7 +27,8 @@ class User:
         """Verify provided password against stored hash."""
         if not self.password_hash:
             return False
-        return hashlib.sha256(password.encode()).hexdigest() == self.password_hash
+        calculated_hash = hashlib.sha256(password.encode()).hexdigest()
+        return hmac.compare_digest(calculated_hash, self.password_hash)
 
 
 def authenticate_user(username: str, password: str, user_db: dict) -> Optional[User]:
