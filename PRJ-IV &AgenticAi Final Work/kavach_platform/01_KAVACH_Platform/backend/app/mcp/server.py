@@ -292,10 +292,11 @@ def handle_mcp_request(rpc_payload: Dict[str, Any]) -> Dict[str, Any]:
             filename = args.get("filename", "main.py")
             try:
                 tree = ast.parse(source_code)
-                funcs = [n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-                classes = [n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
+                walked_nodes = list(ast.walk(tree))
+                funcs = [n.name for n in walked_nodes if isinstance(n, ast.FunctionDef)]
+                classes = [n.name for n in walked_nodes if isinstance(n, ast.ClassDef)]
                 imports = []
-                for n in ast.walk(tree):
+                for n in walked_nodes:
                     if isinstance(n, ast.Import):
                         imports.extend(alias.name for alias in n.names)
                     elif isinstance(n, ast.ImportFrom):
@@ -333,7 +334,8 @@ def handle_mcp_request(rpc_payload: Dict[str, Any]) -> Dict[str, Any]:
                 if not text:
                     h = 0.0
                 else:
-                    prob = [float(text.count(c)) / len(text) for c in set(text)]
+                    text_len = len(text)
+                    prob = [float(text.count(c)) / text_len for c in set(text)]
                     h = -sum(p * math.log2(p) for p in prob)
                 calc_res = {"operation": "shannon_entropy", "entropy_value": round(h, 4), "high_entropy": h > 4.5}
 
