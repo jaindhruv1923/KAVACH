@@ -9,7 +9,7 @@ from adapters.base_adapter import BaseModelAdapter, ModelResponse
 
 
 class DeterministicAdapter(BaseModelAdapter):
-    def __init__(self, model_name: str = "deterministic-rule-engine-v3"):
+    def __init__(self, model_name: str = "deterministic-rule-engine-v3") -> None:
         super().__init__(model_name=model_name)
 
     def is_available(self) -> bool:
@@ -44,4 +44,3 @@ class DeterministicAdapter(BaseModelAdapter):
             "supports_structured_outputs": True,
             "license": "MIT Open Source (In-Repo Core Engine)"
         }
-

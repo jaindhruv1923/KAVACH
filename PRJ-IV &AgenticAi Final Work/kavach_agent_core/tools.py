@@ -382,16 +382,16 @@ def tool_dpdp_tokenize(text: str) -> Dict[str, Any]:
 
     # Priority-ordered patterns (16-digit cards evaluated before 12-digit Aadhaar)
     patterns = [
-        (r"\b(?:\d{4}[\s-]?){3}\d{4}\b|\b\d{16}\b", "PAYMENT_CARD"),
-        (r"\b(?:\d{4}[\s-]?){2}\d{4}\b|\b\d{12}\b", "AADHAAR"),
-        (r"\b[A-Za-z]{5}[0-9]{4}[A-Za-z]\b", "PAN"),
-        (r"\b(?:(?:\+91|0)?[6-9]\d{9})\b", "PHONE"),
-        (r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "EMAIL"),
+        (re.compile(r"\b(?:\d{4}[\s-]?){3}\d{4}\b|\b\d{16}\b"), "PAYMENT_CARD"),
+        (re.compile(r"\b(?:\d{4}[\s-]?){2}\d{4}\b|\b\d{12}\b"), "AADHAAR"),
+        (re.compile(r"\b[A-Za-z]{5}[0-9]{4}[A-Za-z]\b"), "PAN"),
+        (re.compile(r"\b(?:(?:\+91|0)?[6-9]\d{9})\b"), "PHONE"),
+        (re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "EMAIL"),
     ]
 
     redacted_text = text
     for pat, label in patterns:
-        matches = re.findall(pat, redacted_text)
+        matches = pat.findall(redacted_text)
         for m in matches:
             clean_m = re.sub(r"[\s-]", "", m)
             tok = f"[[KAVACH_DPDP_{label}_{uuid.uuid4().hex[:8].upper()}]]"
