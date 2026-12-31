@@ -160,7 +160,7 @@ class AblationStudyEngine:
             lines.append(
                 f"{name_clean} & {r.task_completion_rate*100:.1f}\\% & "
                 f"{r.security_compliance_rate*100:.1f}\\% & {r.avg_convergence_cycles:.2f} & "
-                f"{r.mean_latency_ms:.0f} \\\\"
+                f"{r.mean_latency_ms:.0f} \\"
             )
         lines.extend([
             r"\hline",
