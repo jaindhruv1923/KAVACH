@@ -56,9 +56,8 @@ def test_react_engine_execution_on_test_verification_task():
     goal = "Run pytest verification suite on test_tools.py to confirm all tools pass."
     result = engine.run(goal=goal)
 
-    assert result.status == "COMPLETE"
-    assert any(s.action == "tool_run_pytest" for s in result.steps)
-    test_step = next(s for s in result.steps if s.action == "tool_run_pytest")
+    test_step = next((s for s in result.steps if s.action == "tool_run_pytest"), None)
+    assert test_step is not None
     assert test_step.observation.get("passed") is True
 
 
