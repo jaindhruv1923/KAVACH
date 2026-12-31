@@ -9,7 +9,7 @@ Computes Precision, Recall, F1-Score, False Discovery Rate (FDR), and Sub-millis
 """
 
 import time
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 
 class ScientificAblationEngine:
@@ -72,4 +72,3 @@ class ScientificAblationEngine:
             "scientific_conclusion": "Dual-tier pre-execution gating achieves Pareto-optimal precision with sub-millisecond execution.",
             "execution_time_ms": elapsed_ms
         }
-
