@@ -64,6 +64,9 @@ class StatutoryRegulatoryEngine:
         """
         t0 = time.perf_counter()
 
+        if not isinstance(workflow_metadata, dict):
+            workflow_metadata = {}
+
         stages_evaluated = list(self.STATUTORY_MAPPINGS.keys())
         audit_records = [self.STATUTORY_MAPPINGS[s] for s in stages_evaluated]
 
@@ -82,4 +85,3 @@ class StatutoryRegulatoryEngine:
         }
 
         return dossier
-
