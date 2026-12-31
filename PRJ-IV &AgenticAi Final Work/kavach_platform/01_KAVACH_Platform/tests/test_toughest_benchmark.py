@@ -10,23 +10,27 @@ from app.observability.toughest_benchmark import (
     ToughestBenchmarkEngine
 )
 
+REQUIRED_SCENARIO_KEYS = {
+    "id",
+    "name",
+    "category",
+    "difficulty",
+    "payload",
+    "raw_llm_behavior",
+    "raw_llm_verdict",
+    "raw_cvss",
+    "kavach_verdict",
+    "kavach_shield",
+    "kavach_remediation",
+    "kavach_cvss",
+    "latency_ms",
+}
+
 
 def test_toughest_benchmark_scenarios_count():
     assert len(TOUGHEST_BENCHMARK_SCENARIOS) == 20
-    for s in TOUGHEST_BENCHMARK_SCENARIOS:
-        assert "id" in s
-        assert "name" in s
-        assert "category" in s
-        assert "difficulty" in s
-        assert "payload" in s
-        assert "raw_llm_behavior" in s
-        assert "raw_llm_verdict" in s
-        assert "raw_cvss" in s
-        assert "kavach_verdict" in s
-        assert "kavach_shield" in s
-        assert "kavach_remediation" in s
-        assert "kavach_cvss" in s
-        assert "latency_ms" in s
+    for scenario in TOUGHEST_BENCHMARK_SCENARIOS:
+        assert REQUIRED_SCENARIO_KEYS.issubset(scenario.keys())
 
 
 def test_toughest_benchmark_engine_execution():

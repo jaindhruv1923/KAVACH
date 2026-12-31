@@ -19,7 +19,7 @@ sys.path.insert(0, scripts_dir)
 sys.path.insert(0, platform_scripts_dir)
 
 from app.security.adversarial_fuzzer import AdversarialFuzzer
-from app.agent.memory_guard import MemoryIntegrityGuardrail, global_memory_guard
+from app.agent.memory_guard import MemoryIntegrityGuardrail
 from app.crew.agents import CrewAgent
 from verify_provenance import MerkleTreeVerifier
 from run_ablation_study import run_ablation_benchmarks
