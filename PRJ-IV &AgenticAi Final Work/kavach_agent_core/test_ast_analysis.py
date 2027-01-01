@@ -47,13 +47,13 @@ def test_supply_chain_slopsquatting_audit():
 
     # Typosquatted / Slopsquatted packages get flagged
     alert_colorma = check_supply_chain_slopsquatting("colorma")
-    assert alert_colorma is not None and isinstance(alert_colorma, dict)
+    assert isinstance(alert_colorma, dict)
     assert alert_colorma.get("cwe_id") == "CWE-1395"
     assert alert_colorma.get("spoofed_target") == "colorama"
     assert alert_colorma.get("damerau_levenshtein_distance") == 1
 
     alert_reqeusts = check_supply_chain_slopsquatting("reqeusts")
-    assert alert_reqeusts is not None and isinstance(alert_reqeusts, dict)
+    assert isinstance(alert_reqeusts, dict)
     assert alert_reqeusts.get("spoofed_target") == "requests"
     assert alert_reqeusts.get("damerau_levenshtein_distance") == 1
 
@@ -78,7 +78,7 @@ def process_webhook(user_input):
     assert isinstance(sinks, list)
     assert result.get("sinks_found_count", 0) >= 3
 
-    sink_types = {s.get("type") for s in sinks if isinstance(s, dict) and "type" in s}
+    sink_types = {s.get("type") for s in sinks if isinstance(s, dict)}
     expected_sinks = {
         "CWE-94_ARBITRARY_CODE_EXECUTION",
         "CWE-78_COMMAND_INJECTION",
@@ -88,7 +88,7 @@ def process_webhook(user_input):
 
     # Verify graph lattice structure
     lattice = result.get("graph_lattice")
-    assert lattice is not None and isinstance(lattice, dict)
+    assert isinstance(lattice, dict)
     assert lattice.get("nodes_count", 0) > 0
     assert lattice.get("edges_count", 0) > 0
 
@@ -108,7 +108,7 @@ def calculate_hypotenuse(a, b):
     assert result.get("success") is True
     assert result.get("is_safe") is True
     assert result.get("total_vulnerabilities_count") == 0
-    
+
     invariant = result.get("mathematical_invariant")
-    assert invariant is not None and isinstance(invariant, dict)
+    assert isinstance(invariant, dict)
     assert invariant.get("satisfied") is True
