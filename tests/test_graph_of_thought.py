@@ -29,13 +29,14 @@ except ImportError:
         BACKEND_DIR, "app", "agent", "graph_of_thought.py"
     )
     spec = importlib.util.spec_from_file_location("graph_of_thought", file_path)
-    got_module = importlib.util.module_from_spec(spec)
-    sys.modules["graph_of_thought"] = got_module
-    spec.loader.exec_module(got_module)
-    GraphOfThought = got_module.GraphOfThought
-    ThoughtState = got_module.ThoughtState
-    ThoughtVertex = got_module.ThoughtVertex
-    run_got_reasoning_pipeline = got_module.run_got_reasoning_pipeline
+    if spec and spec.loader:
+        got_module = importlib.util.module_from_spec(spec)
+        sys.modules["graph_of_thought"] = got_module
+        spec.loader.exec_module(got_module)
+        GraphOfThought = got_module.GraphOfThought
+        ThoughtState = got_module.ThoughtState
+        ThoughtVertex = got_module.ThoughtVertex
+        run_got_reasoning_pipeline = got_module.run_got_reasoning_pipeline
 
 
 class TestThoughtVertex(unittest.TestCase):
@@ -64,12 +65,12 @@ class TestThoughtVertex(unittest.TestCase):
             parent_ids=["T-001"],
             metadata={"key": "val"},
         )
-        d = vertex.to_dict()
-        self.assertEqual(d["id"], "T-002")
-        self.assertEqual(d["score"], 0.889)
-        self.assertEqual(d["state"], "active")
-        self.assertEqual(d["parent_ids"], ["T-001"])
-        self.assertEqual(d["metadata"], {"key": "val"})
+        vertex_dict = vertex.to_dict()
+        self.assertEqual(vertex_dict["id"], "T-002")
+        self.assertEqual(vertex_dict["score"], 0.889)
+        self.assertEqual(vertex_dict["state"], "active")
+        self.assertEqual(vertex_dict["parent_ids"], ["T-001"])
+        self.assertEqual(vertex_dict["metadata"], {"key": "val"})
 
 
 class TestGraphOfThought(unittest.TestCase):
@@ -87,24 +88,24 @@ class TestGraphOfThought(unittest.TestCase):
         self.assertIn("T-001", self.got.root_ids)
 
     def test_add_thought_with_parent(self):
-        v1 = self.got.add_thought(thought="Idea 1", score=0.6)
-        v2 = self.got.add_thought(thought="Idea 2", score=0.8, parent_ids=[v1.id])
-        self.assertNotIn(v2.id, self.got.root_ids)
-        self.assertIn(v2.id, self.got.vertices[v1.id].children_ids)
+        parent_vertex = self.got.add_thought(thought="Idea 1", score=0.6)
+        child_vertex = self.got.add_thought(thought="Idea 2", score=0.8, parent_ids=[parent_vertex.id])
+        self.assertNotIn(child_vertex.id, self.got.root_ids)
+        self.assertIn(child_vertex.id, self.got.vertices[parent_vertex.id].children_ids)
 
     def test_aggregate_thoughts(self):
-        v1 = self.got.add_thought(thought="Idea 1", score=0.6)
-        v2 = self.got.add_thought(thought="Idea 2", score=0.7)
+        parent1 = self.got.add_thought(thought="Idea 1", score=0.6)
+        parent2 = self.got.add_thought(thought="Idea 2", score=0.7)
         aggregated = self.got.aggregate_thoughts(
-            parent_vertex_ids=[v1.id, v2.id],
+            parent_vertex_ids=[parent1.id, parent2.id],
             synthesized_thought="Combined idea",
             rationale="Merges v1 and v2",
             score=0.9,
         )
         self.assertEqual(aggregated.state, ThoughtState.AGGREGATED)
-        self.assertEqual(aggregated.parent_ids, [v1.id, v2.id])
-        self.assertIn(aggregated.id, self.got.vertices[v1.id].children_ids)
-        self.assertIn(aggregated.id, self.got.vertices[v2.id].children_ids)
+        self.assertEqual(aggregated.parent_ids, [parent1.id, parent2.id])
+        self.assertIn(aggregated.id, self.got.vertices[parent1.id].children_ids)
+        self.assertIn(aggregated.id, self.got.vertices[parent2.id].children_ids)
 
     def test_aggregate_thoughts_invalid_parents(self):
         with self.assertRaises(ValueError):
@@ -116,15 +117,15 @@ class TestGraphOfThought(unittest.TestCase):
             )
 
     def test_refine_thought(self):
-        v1 = self.got.add_thought(thought="Base idea", score=0.5)
+        base_vertex = self.got.add_thought(thought="Base idea", score=0.5)
         refined = self.got.refine_thought(
-            vertex_id=v1.id,
+            vertex_id=base_vertex.id,
             refined_thought="Refined idea",
             rationale="Improved precision",
             improved_score=0.85,
         )
         self.assertEqual(refined.state, ThoughtState.REFINED)
-        self.assertEqual(refined.parent_ids, [v1.id])
+        self.assertEqual(refined.parent_ids, [base_vertex.id])
         self.assertEqual(refined.metadata["score_delta"], 0.35)
 
     def test_refine_thought_missing_vertex(self):
@@ -137,30 +138,30 @@ class TestGraphOfThought(unittest.TestCase):
             )
 
     def test_prune_suboptimal(self):
-        v1 = self.got.add_thought(thought="Weak idea", score=0.2, state=ThoughtState.CANDIDATE)
-        v2 = self.got.add_thought(thought="Strong idea", score=0.8, state=ThoughtState.ACTIVE)
-        v3 = self.got.add_thought(thought="Terminal weak", score=0.1, state=ThoughtState.TERMINAL)
+        weak_candidate = self.got.add_thought(thought="Weak idea", score=0.2, state=ThoughtState.CANDIDATE)
+        strong_active = self.got.add_thought(thought="Strong idea", score=0.8, state=ThoughtState.ACTIVE)
+        terminal_weak = self.got.add_thought(thought="Terminal weak", score=0.1, state=ThoughtState.TERMINAL)
 
         pruned_ids = self.got.prune_suboptimal(threshold=0.5)
-        self.assertEqual(pruned_ids, [v1.id])
-        self.assertEqual(self.got.vertices[v1.id].state, ThoughtState.PRUNED)
-        self.assertEqual(self.got.vertices[v2.id].state, ThoughtState.ACTIVE)
-        self.assertEqual(self.got.vertices[v3.id].state, ThoughtState.TERMINAL)
+        self.assertEqual(pruned_ids, [weak_candidate.id])
+        self.assertEqual(self.got.vertices[weak_candidate.id].state, ThoughtState.PRUNED)
+        self.assertEqual(self.got.vertices[strong_active.id].state, ThoughtState.ACTIVE)
+        self.assertEqual(self.got.vertices[terminal_weak.id].state, ThoughtState.TERMINAL)
 
     def test_get_best_path(self):
-        v1 = self.got.add_thought(thought="Step 1", score=0.5)
-        v2 = self.got.add_thought(thought="Step 2", score=0.8, parent_ids=[v1.id])
+        step1 = self.got.add_thought(thought="Step 1", score=0.5)
+        step2 = self.got.add_thought(thought="Step 2", score=0.8, parent_ids=[step1.id])
         best_path = self.got.get_best_path()
         self.assertEqual(len(best_path), 2)
-        self.assertEqual(best_path[0]["id"], v1.id)
-        self.assertEqual(best_path[1]["id"], v2.id)
+        self.assertEqual(best_path[0]["id"], step1.id)
+        self.assertEqual(best_path[1]["id"], step2.id)
 
     def test_get_best_path_empty(self):
         self.assertEqual(self.got.get_best_path(), [])
 
     def test_export_graph(self):
-        v1 = self.got.add_thought(thought="Idea 1", score=0.7)
-        v2 = self.got.add_thought(thought="Idea 2", score=0.9, parent_ids=[v1.id])
+        root_vertex = self.got.add_thought(thought="Idea 1", score=0.7)
+        _child_vertex = self.got.add_thought(thought="Idea 2", score=0.9, parent_ids=[root_vertex.id])
         exported = self.got.export_graph()
         self.assertEqual(exported["task_goal"], "Mitigate security vulnerability")
         self.assertEqual(exported["total_vertices"], 2)
