@@ -90,18 +90,16 @@ class StackelbergSecurityGame:
         Calculates expected attacker utility for attacking a target:
         U_A(target, p) = p * P_A(covered) + (1 - p) * R_A(uncovered)
         """
-        p_cov = self.a_payoffs[target]["covered"]
-        r_uncov = self.a_payoffs[target]["uncovered"]
-        return coverage_prob * p_cov + (1.0 - coverage_prob) * r_uncov
+        payoff = self.a_payoffs[target]
+        return coverage_prob * payoff["covered"] + (1.0 - coverage_prob) * payoff["uncovered"]
 
     def compute_defender_utility(self, target: str, coverage_prob: float) -> float:
         """
         Calculates expected defender utility if target is attacked:
         U_D(target, p) = p * R_D(covered) + (1 - p) * P_D(uncovered)
         """
-        r_cov = self.d_payoffs[target]["covered"]
-        p_uncov = self.d_payoffs[target]["uncovered"]
-        return coverage_prob * r_cov + (1.0 - coverage_prob) * p_uncov
+        payoff = self.d_payoffs[target]
+        return coverage_prob * payoff["covered"] + (1.0 - coverage_prob) * payoff["uncovered"]
 
     def solve_stackelberg_equilibrium(self, total_defense_budget: float = 1.0) -> Dict[str, Any]:
         """
