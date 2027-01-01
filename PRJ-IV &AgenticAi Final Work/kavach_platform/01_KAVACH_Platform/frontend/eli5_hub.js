@@ -584,6 +584,9 @@ function escapeHtml(str) {
 /**
  * Ensure the ELI5 modal backdrop and container exists in DOM
  */
+/**
+ * @returns {HTMLElement}
+ */
 function ensureEli5ModalExists() {
   let modal = document.getElementById('eli5-academic-modal');
   if (modal) return modal;
