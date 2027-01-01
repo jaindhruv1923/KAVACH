@@ -592,9 +592,9 @@ function ensureEli5ModalExists() {
   modal.id = 'eli5-academic-modal';
   modal.className = 'modal-backdrop';
   modal.style.display = 'none';
-  modal.onclick = function(e) {
+  modal.addEventListener('click', function(e) {
     if (e.target === modal) window.closeEli5AcademicModal();
-  };
+  });
 
   modal.innerHTML = `
     <div class="eli5-modal-window">
@@ -613,7 +613,7 @@ function ensureEli5ModalExists() {
             </p>
           </div>
         </div>
-        <button type="button" class="eli5-close-btn" onclick="closeEli5AcademicModal()" aria-label="Close modal">&times;</button>
+        <button type="button" class="eli5-close-btn" onclick="window.closeEli5AcademicModal()" aria-label="Close modal">&times;</button>
       </div>
 
       <div class="eli5-subnav-bar">
