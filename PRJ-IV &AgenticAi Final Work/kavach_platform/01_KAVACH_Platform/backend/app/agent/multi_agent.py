@@ -72,8 +72,10 @@ class AgentHandoff(BaseModel):
     timestamp: float
 
 
-def select_agent_for_action(tool_name: str) -> AgentPersona:
+def select_agent_for_action(tool_name: Optional[str]) -> AgentPersona:
     """Determine the responsible agent persona based on the requested tool."""
+    if not tool_name:
+        return COORDINATOR_PERSONA
     for persona in [SECURITY_AUDITOR_PERSONA, VERIFIER_PERSONA, INSPECTOR_PERSONA, COORDINATOR_PERSONA]:
         if tool_name in persona.allowed_tools:
             return persona
