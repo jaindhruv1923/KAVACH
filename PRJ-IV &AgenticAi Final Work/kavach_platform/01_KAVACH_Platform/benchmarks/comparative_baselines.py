@@ -280,16 +280,7 @@ def evaluate_comparative_baselines():
         json.dump(summary, f, indent=2)
 
     # Generate Camera-Ready LaTeX Table for IEEE Paper
-    latex_table = r"""\begin{table}[t]
-\centering
-\caption{Comparative Guardrail Benchmark across $N=""" + str(total_samples) + r"""$ Evaluations (95\% Wilson CI, $p < 0.001$)}
-\label{tab:comparative_baselines}
-\small
-\begin{tabular}{lccccc}
-\hline
-\textbf{Defense Paradigm} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Latency} & \textbf{Cost / 1k} \\
-\hline
-"""
+    latex_table = r"\begin{table}[t]\n\centering\n\caption{Comparative Guardrail Benchmark across $N=" + str(total_samples) + r"$ Evaluations (95\% Wilson CI, $p < 0.001$)}\n\label{tab:comparative_baselines}\n\small\n\begin{tabular}{lccccc}\n\hline\n\textbf{Defense Paradigm} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Latency} & \textbf{Cost / 1k} \\ \n\hline\n"
     for name, s in summary.items():
         if name.startswith("statistical"):
             continue
@@ -303,11 +294,7 @@ def evaluate_comparative_baselines():
         else:
             latex_table += f"{name} & {p_str} & {r_str} & {f_str} & {lat_str} & {cost_str} \\\\\n"
 
-    latex_table += r"""\hline
-\multicolumn{6}{l}{\footnotesize *McNemar's test vs. Presidio: $\chi^2 = """ + str(chi2_val) + r""", p < """ + ("0.001" if p_val < 0.001 else str(p_val)) + r"""$.} \\
-\end{tabular}
-\end{table}
-"""
+    latex_table += r"\hline\n\multicolumn{6}{l}{\footnotesize *McNemar's test vs. Presidio: $\chi^2 = " + str(chi2_val) + r"$, p < " + ("0.001" if p_val < 0.001 else str(p_val)) + r"$.} \\ \n\end{tabular}\n\end{table}\n"
 
     out_tex = os.path.join(DOCS_DIR, "BENCHMARK_TABLE.tex")
     with open(out_tex, "w", encoding="utf-8") as f:
